@@ -1,0 +1,107 @@
+name: Build StationScreen IPA
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: |
+          set -euo pipefail
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Verify pure native SwiftUI (no WebView)
+        run: |
+          set -euo pipefail
+          echo "== Check no WebView / WebKit usage =="
+          if grep -RIn --include='*.swift' -E 'WKWebView|WebKit|SFSafariViewController|UIWebView' Sources; then
+            echo "WebView usage is forbidden in this project" >&2
+            exit 1
+          fi
+          test -f Sources/StationScreenApp.swift
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Validate ATS exception in generated Info.plist
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import plistlib
+          with open("Resources/Info.plist", "rb") as f:
+              info = plistlib.load(f)
+          ats = info.get("NSAppTransportSecurity", {})
+          exc = ats.get("NSExceptionDomains", {})
+          assert "39.106.52.177" in exc, f"ATS exception missing: {exc}"
+          assert exc["39.106.52.177"].get("NSExceptionAllowsInsecureHTTPLoads") is True
+          assert info.get("CFBundleDisplayName") == "车站信息屏", info.get("CFBundleDisplayName")
+          print("Info.plist ATS OK:", exc)
+          PY
+
+      - name: Build unsigned IPA
+        run: |
+          set -euo pipefail
+          echo "== Xcode =="
+          xcodebuild -version
+          xcrun -sdk iphoneos --show-sdk-version
+          echo "== Build =="
+          xcodebuild \
+            -project StationScreen.xcodeproj \
+            -scheme StationScreen \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+          echo "== Package IPA =="
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "APP_PATH=$APP_PATH"
+          test -n "$APP_PATH"
+          rm -rf build/Payload build/StationScreen-App.ipa
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          cd build
+          zip -r -y StationScreen-App.ipa Payload
+          ls -lh StationScreen-App.ipa
+          echo "== Verify IPA contents =="
+          python3 - <<'PY'
+          import plistlib, zipfile
+          z = zipfile.ZipFile("StationScreen-App.ipa")
+          assert z.testzip() is None, "corrupt ipa"
+          names = z.namelist()
+          plist_name = next(n for n in names if n.endswith("/Info.plist") and n.startswith("Payload/") and n.count("/") == 2)
+          info = plistlib.loads(z.read(plist_name))
+          print("Bundle ID:", info.get("CFBundleIdentifier"))
+          print("Display Name:", info.get("CFBundleDisplayName"))
+          print("Version:", info.get("CFBundleShortVersionString"), info.get("CFBundleVersion"))
+          print("MinimumOSVersion:", info.get("MinimumOSVersion"))
+          ats = info.get("NSAppTransportSecurity", {})
+          print("ATS:", ats)
+          assert info.get("CFBundleIdentifier") == "com.andy.stationscreenapp"
+          assert info.get("CFBundleDisplayName") == "车站信息屏"
+          assert info.get("MinimumOSVersion") == "17.0"
+          assert ats.get("NSExceptionDomains", {}).get("39.106.52.177", {}).get("NSExceptionAllowsInsecureHTTPLoads") is True
+          assert any(n.endswith("/Assets.car") for n in names), "Assets.car missing"
+          assert any("AppIcon" in n for n in names), "AppIcon missing"
+          print("IPA entries:", len(names))
+          PY
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StationScreen-App-ipa
+          path: build/StationScreen-App.ipa
+          if-no-files-found: error
