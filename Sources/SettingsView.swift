@@ -5,6 +5,7 @@ struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @AppStorage(AppearanceMode.storageKey) private var appearanceRaw = AppearanceMode.system.rawValue
+    @AppStorage(SplashIntroView.storageKey) private var showSplash = true
 
     private var appearance: AppearanceMode {
         AppearanceMode(rawValue: appearanceRaw) ?? .system
@@ -35,9 +36,24 @@ struct SettingsView: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
+                        section("启动动画") {
+                            Toggle(isOn: $showSplash) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("启动动画（550W 片头）")
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundStyle(Theme.textPrimary)
+                                    Text("冷启动时播放约 3.4 秒的「550W 站务推演」概念片头，播放期间可随时点「跳过片头」直接进入。")
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(Theme.textSecondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                            .toggleStyle(SwitchToggleStyle(tint: Theme.gold))
+                            .accessibilityIdentifier("showSplashToggle")
+                        }
                         section("关于本应用") {
                             infoRow("名称", "车站信息屏")
-                            infoRow("版本", "1.0.2 (3)")
+                            infoRow("版本", "1.0.3 (4)")
                             infoRow("Bundle ID", "com.andy.stationscreenapp")
                             infoRow("最低系统", "iOS 17.0")
                         }

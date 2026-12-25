@@ -4,6 +4,10 @@ import Combine
 struct RootView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.scenePhase) private var scenePhase
+    /// 「启动动画（550W 片头）」开关（默认开启，可在 设置 → 启动动画 关闭）。
+    @AppStorage(SplashIntroView.storageKey) private var showSplashEnabled = true
+    @State private var splashActive = false
+    @State private var didStartSplash = false
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     /// 底栏选择与 `store.mode` 双向同步；切到「车站大屏」时重置翻页锚点。
@@ -19,39 +23,61 @@ struct RootView: View {
     }
 
     var body: some View {
-        TabView(selection: tabSelection) {
-            TabScaffold { StationInfoView() }
-                .tabItem {
-                    Label(AppStore.Mode.info.tabTitle, systemImage: AppStore.Mode.info.tabIcon)
-                }
-                .tag(AppStore.Mode.info)
+        ZStack {
+            TabView(selection: tabSelection) {
+                TabScaffold { StationInfoView() }
+                    .tabItem {
+                        Label(AppStore.Mode.info.tabTitle, systemImage: AppStore.Mode.info.tabIcon)
+                    }
+                    .tag(AppStore.Mode.info)
 
-            TabScaffold { ShowBoardView() }
-                .tabItem {
-                    Label(AppStore.Mode.board.tabTitle, systemImage: AppStore.Mode.board.tabIcon)
+                TabScaffold { ShowBoardView() }
+                    .tabItem {
+                        Label(AppStore.Mode.board.tabTitle, systemImage: AppStore.Mode.board.tabIcon)
+                    }
+                    .tag(AppStore.Mode.board)
+            }
+            .tint(Theme.gold)
+            .onReceive(ticker) { date in
+                store.tick(date)
+            }
+            .onAppear {
+                store.start()
+                startSplashIfNeeded()
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    store.tick(Date())
+                    Task { await store.refreshTrains(force: false) }
                 }
-                .tag(AppStore.Mode.board)
-        }
-        .tint(Theme.gold)
-        .onReceive(ticker) { date in
-            store.tick(date)
-        }
-        .onAppear {
-            store.start()
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
-                store.tick(Date())
-                Task { await store.refreshTrains(force: false) }
+            }
+            .sheet(isPresented: $store.showPicker) {
+                StationPickerView()
+                    .environmentObject(store)
+            }
+            .sheet(isPresented: $store.showSettings) {
+                SettingsView()
+                    .environmentObject(store)
+            }
+            // 片头播放期间主界面仍在后台加载数据（store.start() / 定时器照常运行），但暂不响应点击。
+            .allowsHitTesting(!splashActive)
+            .accessibilityHidden(splashActive)
+
+            if splashActive {
+                SplashIntroView {
+                    splashActive = false
+                }
+                .zIndex(10)
             }
         }
-        .sheet(isPresented: $store.showPicker) {
-            StationPickerView()
-                .environmentObject(store)
-        }
-        .sheet(isPresented: $store.showSettings) {
-            SettingsView()
-                .environmentObject(store)
+    }
+
+    /// 冷启动时播放一次「550W 站务推演」片头（可在 设置 → 启动动画 关闭）。
+    private func startSplashIfNeeded() {
+        guard !didStartSplash else { return }
+        didStartSplash = true
+        if showSplashEnabled {
+            splashActive = true
         }
     }
 }

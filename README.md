@@ -25,6 +25,7 @@
 - **液态玻璃**：全部按钮与交互控件采用自适应 Liquid Glass（iOS 26+ 系统原生 `glassEffect` / `.interactive()` 金色染色；iOS 17–25 回退为 `ultraThinMaterial` + 镜面金色描边 + 按压反馈，深浅色自动适配）。
 - **底部标签栏**：使用原生 SwiftUI `TabView` 切换「车站信息 / 车站大屏」（iOS 26+ 自动呈现系统 Liquid Glass 悬浮底栏），顶部栏的 `01 / 02` 胶囊切换已移除；页面内容可滚到悬浮底栏下方并留有底部留白。
 - **自动深浅模式**：默认跟随系统浅色 / 深色外观自动切换（深色：黑曜石 `#0B0D10` + 暖金 `#D8B36A`；浅色：暖象牙白 `#F5F3EE` + 白卡片 `#FFFFFF` + 铜金 `#9A7228`）；可在「设置 → 外观」选择 跟随系统 / 深色 / 浅色。
+- **550W 启动动画（v1.0.3）**：冷启动时叠加网页端同款的「550W 站务推演」纯原生 SwiftUI 概念片头（`Sources/SplashIntroView.swift`，Canvas + TimelineView 矢量绘制：多层雷达刻度环与反向旋转弧线、暖金发光圆盘与铁轨 / 道岔徽标、金属渐变 `550W` 大字），约 3.4 秒进度条走满后自动淡出进入主界面，右上角「跳过片头 ↗」可立即平滑淡出；片头期间 `AppStore` 在后台照常加载车站与车次。可在「设置 → 启动动画」关闭（`@AppStorage("stationscreen.showSplash")`，默认开启）。
 
 ### 02 车站大屏
 
@@ -46,7 +47,7 @@
 
 ### 设置 / 关于面板
 
-- 外观（跟随系统 / 深色 / 浅色）、版本、Bundle ID、最低系统；自动刷新 45 秒 / 失败重试 12 秒 / 每页 14 条 · 20 秒翻页；当前服务器 `http://39.106.52.177:4310`；全国车站目录来源与数量；ATS 说明；免责声明。
+- 外观（跟随系统 / 深色 / 浅色）、启动动画（550W 片头）开关、版本、Bundle ID、最低系统；自动刷新 45 秒 / 失败重试 12 秒 / 每页 14 条 · 20 秒翻页；当前服务器 `http://39.106.52.177:4310`；全国车站目录来源与数量；ATS 说明；免责声明。
 
 ### v1 不包含
 
@@ -109,7 +110,8 @@ StationScreen-App/
 ├── project.yml                       # XcodeGen 工程定义（iOS 17.0+，无第三方依赖）
 ├── Sources/
 │   ├── StationScreenApp.swift        # @main App 入口（外观偏好 → preferredColorScheme，默认跟随系统）
-│   ├── RootView.swift                # 根视图、原生底部 TabView（车站信息 / 车站大屏）、顶部栏、车站快捷切换
+│   ├── RootView.swift                # 根视图、原生底部 TabView（车站信息 / 车站大屏）、顶部栏、车站快捷切换、片头叠加
+│   ├── SplashIntroView.swift         # 「550W 站务推演」纯原生 SwiftUI 启动动画（Canvas 雷达环 + 进度条 + 跳过）
 │   ├── AppStore.swift                # 状态、45 秒自动刷新 / 12 秒重试、筛选、搜索、持久化
 │   ├── APIClient.swift               # /api/stations 与 /api/screen/trains 的 JSON 客户端
 │   ├── Models.swift                  # 宽松解码的数据模型（Station / Train / TrainsResponse…）
@@ -149,7 +151,7 @@ xcodebuild -project StationScreen.xcodeproj -scheme StationScreen \
 | --- | --- |
 | Bundle ID | `com.andy.stationscreenapp` |
 | 显示名称 | 车站信息屏 |
-| 版本 | 1.0.2 (3) |
+| 版本 | 1.0.3 (4) |
 | 最低 iOS | 17.0 |
 | 设备 | iPhone + iPad（iPhone 支持竖屏与横屏） |
 | ATS | `NSAppTransportSecurity → NSExceptionDomains → 39.106.52.177 → NSExceptionAllowsInsecureHTTPLoads = true`（仅该 IP） |
