@@ -58,7 +58,7 @@ struct SettingsView: View {
         .preferredColorScheme(.dark)
     }
 
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(_ title: String, @ViewBuilder content: @escaping () -> Content) -> some View {
         Panel {
             VStack(alignment: .leading, spacing: 8) {
                 Text(title)
