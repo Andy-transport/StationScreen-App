@@ -20,6 +20,16 @@ final class AppStore: ObservableObject {
                 ? "非官方 12306 小程序接口代理 · 不含正晚点"
                 : "左列上行 · 右列下行 · 1 小时内检票 / 候车优先（本地推断）"
         }
+
+        /// 底部标签栏标题。
+        var tabTitle: String {
+            self == .info ? "车站信息" : "车站大屏"
+        }
+
+        /// 底部标签栏 SF Symbol。
+        var tabIcon: String {
+            self == .info ? "list.bullet.rectangle" : "rectangle.split.2x1"
+        }
     }
 
     enum Scope: String, CaseIterable, Identifiable {

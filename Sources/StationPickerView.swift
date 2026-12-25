@@ -44,7 +44,6 @@ struct StationPickerView: View {
             .toolbarBackground(Theme.panel, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
         }
-        .preferredColorScheme(.dark)
         .onAppear { searchFocused = true }
     }
 

@@ -22,7 +22,9 @@
 - **车次行**：车次（等宽数字）、类型徽标、始发 → 终到、始发 / 终到 / 经停标签、到点 / 开点（跨日为 `次日`）、站台、检票口（固定 `—`，接口不提供）、状态徽标（`候车` / `即将发车` / `即将到达` / `停站中` / `已发车` / `已到达` / `—`）。
 - **刷新**：下拉刷新 + 45 秒自动刷新（与服务端缓存 TTL 一致），失败后 12 秒自动重试。
 - 布局自适应：iPhone 竖屏为三行卡片；iPad / 宽屏为完整表格列。
-- **液态玻璃**：全部按钮与交互控件采用暗金 Liquid Glass（iOS 26+ 系统原生 `glassEffect` / `.interactive()` 暖金染色；iOS 17–25 回退为 `ultraThinMaterial` + 镜面暖金描边 + 按压反馈）。
+- **液态玻璃**：全部按钮与交互控件采用自适应 Liquid Glass（iOS 26+ 系统原生 `glassEffect` / `.interactive()` 金色染色；iOS 17–25 回退为 `ultraThinMaterial` + 镜面金色描边 + 按压反馈，深浅色自动适配）。
+- **底部标签栏**：使用原生 SwiftUI `TabView` 切换「车站信息 / 车站大屏」（iOS 26+ 自动呈现系统 Liquid Glass 悬浮底栏），顶部栏的 `01 / 02` 胶囊切换已移除；页面内容可滚到悬浮底栏下方并留有底部留白。
+- **自动深浅模式**：默认跟随系统浅色 / 深色外观自动切换（深色：黑曜石 `#0B0D10` + 暖金 `#D8B36A`；浅色：暖象牙白 `#F5F3EE` + 白卡片 `#FFFFFF` + 铜金 `#9A7228`）；可在「设置 → 外观」选择 跟随系统 / 深色 / 浅色。
 
 ### 02 车站大屏
 
@@ -44,7 +46,7 @@
 
 ### 设置 / 关于面板
 
-- 版本、Bundle ID、最低系统；自动刷新 45 秒 / 失败重试 12 秒 / 每页 14 条 · 20 秒翻页；当前服务器 `http://39.106.52.177:4310`；全国车站目录来源与数量；ATS 说明；免责声明。
+- 外观（跟随系统 / 深色 / 浅色）、版本、Bundle ID、最低系统；自动刷新 45 秒 / 失败重试 12 秒 / 每页 14 条 · 20 秒翻页；当前服务器 `http://39.106.52.177:4310`；全国车站目录来源与数量；ATS 说明；免责声明。
 
 ### v1 不包含
 
@@ -106,13 +108,13 @@
 StationScreen-App/
 ├── project.yml                       # XcodeGen 工程定义（iOS 17.0+，无第三方依赖）
 ├── Sources/
-│   ├── StationScreenApp.swift        # @main App 入口
-│   ├── RootView.swift                # 根视图、顶部栏、01/02 切换、车站快捷切换
+│   ├── StationScreenApp.swift        # @main App 入口（外观偏好 → preferredColorScheme，默认跟随系统）
+│   ├── RootView.swift                # 根视图、原生底部 TabView（车站信息 / 车站大屏）、顶部栏、车站快捷切换
 │   ├── AppStore.swift                # 状态、45 秒自动刷新 / 12 秒重试、筛选、搜索、持久化
 │   ├── APIClient.swift               # /api/stations 与 /api/screen/trains 的 JSON 客户端
 │   ├── Models.swift                  # 宽松解码的数据模型（Station / Train / TrainsResponse…）
 │   ├── BoardRules.swift              # 北京时间、状态推断、方向奇偶、1 小时窗口、后续补足、翻页
-│   ├── Theme.swift                   # 暗金配色（#0B0D10 / #14171C / #D8B36A）与面板容器
+│   ├── Theme.swift                   # 自适应双主题配色（深色黑曜石+暖金 / 浅色暖象牙白+铜金）、外观选项与面板容器
 │   ├── Components.swift              # 徽标、筛选胶囊、数据来源卡片等通用组件
 │   ├── StationInfoView.swift         # 01 车站信息
 │   ├── ShowBoardView.swift           # 02 车站大屏（自适应并排 / 分段）
@@ -147,7 +149,7 @@ xcodebuild -project StationScreen.xcodeproj -scheme StationScreen \
 | --- | --- |
 | Bundle ID | `com.andy.stationscreenapp` |
 | 显示名称 | 车站信息屏 |
-| 版本 | 1.0.1 (2) |
+| 版本 | 1.0.2 (3) |
 | 最低 iOS | 17.0 |
 | 设备 | iPhone + iPad（iPhone 支持竖屏与横屏） |
 | ATS | `NSAppTransportSecurity → NSExceptionDomains → 39.106.52.177 → NSExceptionAllowsInsecureHTTPLoads = true`（仅该 IP） |

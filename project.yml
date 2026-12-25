@@ -28,8 +28,8 @@ targets:
       properties:
         CFBundleDisplayName: 车站信息屏
         CFBundleName: StationScreen
-        CFBundleShortVersionString: "1.0.1"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "1.0.2"
+        CFBundleVersion: "3"
         CFBundleDevelopmentRegion: zh_CN
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
@@ -53,8 +53,8 @@ targets:
       base:
         PRODUCT_NAME: StationScreen
         PRODUCT_BUNDLE_IDENTIFIER: com.andy.stationscreenapp
-        MARKETING_VERSION: "1.0.1"
-        CURRENT_PROJECT_VERSION: "2"
+        MARKETING_VERSION: "1.0.2"
+        CURRENT_PROJECT_VERSION: "3"
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: "NO"

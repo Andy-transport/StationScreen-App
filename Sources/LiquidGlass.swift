@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// 暗金液态玻璃色调。
+/// 自适应液态玻璃色调（深色暖金 / 浅色铜金）。
 enum GlassTone: Equatable {
-    /// 未选中 / 普通按钮：无色暗玻璃。
+    /// 未选中 / 普通按钮：无色玻璃。
     case neutral
-    /// 选中 / 强调：暖金染色玻璃。
+    /// 选中 / 强调：金色染色玻璃。
     case selected
-    /// 主要操作（立即刷新 / 重新加载）：更明显的暖金染色玻璃。
+    /// 主要操作（立即刷新 / 重新加载）：更明显的金色染色玻璃。
     case primary
 
-    /// 暖金染色强度（0 = 不染色）。
+    /// 金色染色强度（0 = 不染色）。
     var tintOpacity: Double {
         switch self {
         case .neutral: return 0
@@ -19,7 +19,7 @@ enum GlassTone: Equatable {
     }
 }
 
-/// iOS 26+ 系统原生 Liquid Glass；iOS 17–25 回退为玻璃材质 + 镜面暖金描边。
+/// iOS 26+ 系统原生 Liquid Glass；iOS 17–25 回退为玻璃材质 + 镜面金色描边。
 /// 说明：按 Subway-Lite 的经验（iOS 26.5 上 GlassEffectContainer 曾崩溃），
 /// 这里只用单个 `glassEffect`，不套 `GlassEffectContainer`。
 @available(iOS 26.0, *)
@@ -52,23 +52,28 @@ private func nativeGlassView<C: View, S: InsettableShape>(
     }
 }
 
-/// iOS 17–25 的暗金玻璃回退背景：ultraThinMaterial 打底 + 黑曜石暗化 +
-/// 暖金染色（选中态）+ 顶部镜面高光 + 暖金/白色渐变描边 + 柔和阴影。
+/// iOS 17–25 的玻璃回退背景，随 `colorScheme` 自适应：
+/// - 深色：ultraThinMaterial + 黑曜石暗化 + 暖金染色 + 顶部镜面高光 + 暖金/白色渐变描边。
+/// - 浅色：ultraThinMaterial + 白色提亮（不再叠加深色遮罩）+ 铜金染色 + 白色/铜金渐变描边。
 private struct GlassFallbackSurface<S: InsettableShape>: View {
+    @Environment(\.colorScheme) private var colorScheme
     let shape: S
     let tone: GlassTone
     let pressed: Bool
 
+    private var isDark: Bool { colorScheme == .dark }
+
     var body: some View {
         ZStack {
             shape.fill(.ultraThinMaterial)
-            shape.fill(Theme.background.opacity(0.40))
+            // 深色：黑曜石暗化；浅色：白色提亮，保持通透的磨砂浅玻璃
+            shape.fill((isDark ? Theme.background : Color.white).opacity(isDark ? 0.40 : 0.46))
             if tone.tintOpacity > 0 {
                 shape.fill(
                     LinearGradient(
                         colors: [
-                            Theme.gold.opacity(tone.tintOpacity + 0.08),
-                            Theme.gold.opacity(tone.tintOpacity * 0.72)
+                            Theme.gold.opacity(isDark ? tone.tintOpacity + 0.08 : tone.tintOpacity * 0.78),
+                            Theme.gold.opacity(isDark ? tone.tintOpacity * 0.72 : tone.tintOpacity * 0.46)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -79,7 +84,7 @@ private struct GlassFallbackSurface<S: InsettableShape>: View {
             shape.fill(
                 LinearGradient(
                     stops: [
-                        .init(color: Color.white.opacity(0.18), location: 0.0),
+                        .init(color: Color.white.opacity(isDark ? 0.18 : 0.72), location: 0.0),
                         .init(color: Color.white.opacity(0.0), location: 0.44)
                     ],
                     startPoint: .top,
@@ -87,16 +92,16 @@ private struct GlassFallbackSurface<S: InsettableShape>: View {
                 )
             )
             if pressed {
-                shape.fill(Color.white.opacity(0.10))
+                shape.fill(Color.white.opacity(isDark ? 0.10 : 0.34))
             }
-            // 镜面边：左上白色高光 → 右下暖金描边
+            // 镜面边：左上白色高光 → 右下金色描边
             shape.strokeBorder(
                 LinearGradient(
                     stops: [
-                        .init(color: Color.white.opacity(0.55), location: 0.0),
-                        .init(color: Color.white.opacity(0.10), location: 0.30),
-                        .init(color: Theme.gold.opacity(0.16), location: 0.66),
-                        .init(color: Theme.gold.opacity(tone == .neutral ? 0.36 : 0.72), location: 1.0)
+                        .init(color: Color.white.opacity(isDark ? 0.55 : 0.95), location: 0.0),
+                        .init(color: Color.white.opacity(isDark ? 0.10 : 0.35), location: 0.30),
+                        .init(color: Theme.gold.opacity(isDark ? 0.16 : 0.22), location: 0.66),
+                        .init(color: Theme.gold.opacity(tone == .neutral ? (isDark ? 0.36 : 0.32) : 0.72), location: 1.0)
                     ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
@@ -104,9 +109,8 @@ private struct GlassFallbackSurface<S: InsettableShape>: View {
                 lineWidth: 1.1
             )
         }
-        .environment(\.colorScheme, .dark)
         .compositingGroup()
-        .shadow(color: Color.black.opacity(0.38), radius: 5, x: 0, y: 2)
+        .shadow(color: Color.black.opacity(isDark ? 0.38 : 0.12), radius: 5, x: 0, y: 2)
     }
 }
 
@@ -151,7 +155,7 @@ private struct LiquidGlassButtonBody<S: InsettableShape>: View {
     }
 }
 
-/// 暗金液态玻璃按钮样式：把玻璃背景画在按钮标签上，按形状（胶囊 / 圆 / 圆角矩形）自适应。
+/// 液态玻璃按钮样式：把玻璃背景画在按钮标签上，按形状（胶囊 / 圆 / 圆角矩形）自适应。
 struct LiquidGlassButtonStyle<S: InsettableShape>: ButtonStyle {
     let shape: S
     let tone: GlassTone

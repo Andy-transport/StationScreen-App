@@ -4,47 +4,50 @@ import SwiftUI
 /// 1 小时内检票 / 候车优先，余位用「后续」补足，每页 14 条、20 秒自动翻页。
 struct ShowBoardView: View {
     @EnvironmentObject private var store: AppStore
+    /// 由背景 GeometryReader 量出的可用宽度，>= 640pt（iPad / 横屏）时上下行并排。
+    @State private var contentWidth: CGFloat = 0
 
     var body: some View {
         let slot = store.currentSlot
-        GeometryReader { geometry in
-            let wide = geometry.size.width >= 640
-            ScrollView {
-                VStack(spacing: 14) {
-                    BoardHeadCard(wide: wide)
-                    SourceCard(slot: slot)
-                    if let payload = slot.payload {
-                        boardBody(payload: payload, wide: wide)
-                    } else if slot.loading {
-                        InfoMessageCard(
-                            title: "正在读取当天全部车次…",
-                            detail: "随后按北京时间筛选未来 1 小时，并用当天后续车次补足当前页。"
-                        )
-                    } else {
-                        InfoMessageCard(
-                            title: "车次数据暂时不可用",
-                            detail: slot.error.isEmpty
-                                ? "将自动重试，也可点击「立即刷新」。"
-                                : "\(slot.error)。将自动重试，也可点击「立即刷新」。",
-                            isError: true,
-                            retry: { Task { await store.refreshTrains(force: true) } }
-                        )
-                    }
-                    Text("上行 / 下行按车次号末位奇偶推断（偶数为上行、奇数为下行）；检票 / 候车按计划开点本地推断，均非官方状态，仅供参考。每侧最多 40 条、每页 14 条、20 秒翻页。")
-                        .font(.system(size: 11))
-                        .foregroundStyle(Theme.textMuted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 14)
-                .padding(.bottom, 28)
-                .frame(maxWidth: Theme.contentMaxWidth)
-                .frame(maxWidth: .infinity)
+        let wide = contentWidth >= 640
+        VStack(spacing: 14) {
+            BoardHeadCard(wide: wide)
+            SourceCard(slot: slot)
+            if let payload = slot.payload {
+                boardBody(payload: payload, wide: wide)
+            } else if slot.loading {
+                InfoMessageCard(
+                    title: "正在读取当天全部车次…",
+                    detail: "随后按北京时间筛选未来 1 小时，并用当天后续车次补足当前页。"
+                )
+            } else {
+                InfoMessageCard(
+                    title: "车次数据暂时不可用",
+                    detail: slot.error.isEmpty
+                        ? "将自动重试，也可点击「立即刷新」。"
+                        : "\(slot.error)。将自动重试，也可点击「立即刷新」。",
+                    isError: true,
+                    retry: { Task { await store.refreshTrains(force: true) } }
+                )
             }
+            Text("上行 / 下行按车次号末位奇偶推断（偶数为上行、奇数为下行）；检票 / 候车按计划开点本地推断，均非官方状态，仅供参考。每侧最多 40 条、每页 14 条、20 秒翻页。")
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
         }
-        .refreshable {
-            await store.refreshTrains(force: true)
+        .padding(.horizontal, 16)
+        .padding(.top, 14)
+        .padding(.bottom, 112)
+        .frame(maxWidth: Theme.contentMaxWidth)
+        .frame(maxWidth: .infinity)
+        .background(
+            GeometryReader { geometry in
+                Color.clear.preference(key: TabContentWidthKey.self, value: geometry.size.width)
+            }
+        )
+        .onPreferenceChange(TabContentWidthKey.self) { newWidth in
+            contentWidth = newWidth
         }
     }
 
@@ -319,5 +322,13 @@ struct BoardRowView: View {
     private var platformText: String {
         let value = row.train.platform ?? ""
         return value.isEmpty ? "—" : value
+    }
+}
+
+/// 量取当前标签页内容宽度，用于切换大屏的并排 / 分段布局。
+private struct TabContentWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
     }
 }

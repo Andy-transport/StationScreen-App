@@ -8,8 +8,7 @@ struct StationInfoView: View {
     var body: some View {
         let slot = store.currentSlot
         let wide = sizeClass == .regular
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 14) {
                 SourceCard(slot: slot)
                 StationIdentityCard()
 
@@ -44,15 +43,11 @@ struct StationInfoView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 14)
-            .padding(.bottom, 28)
-            .frame(maxWidth: Theme.contentMaxWidth)
-            .frame(maxWidth: .infinity)
-        }
-        .refreshable {
-            await store.refreshTrains(force: true)
-        }
+        .padding(.horizontal, 16)
+        .padding(.top, 14)
+        .padding(.bottom, 112)
+        .frame(maxWidth: Theme.contentMaxWidth)
+        .frame(maxWidth: .infinity)
     }
 
     private func emptyCard(payload: TrainsResponse) -> some View {
@@ -127,7 +122,11 @@ struct StatsStrip: View {
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
-        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.panel))
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Theme.panel)
+                .shadow(color: Theme.shadow, radius: 4, x: 0, y: 1)
+        )
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(strong ? Theme.borderStrong : Theme.border, lineWidth: 1)

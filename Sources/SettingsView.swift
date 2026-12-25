@@ -1,9 +1,14 @@
 import SwiftUI
 
-/// 设置 / 关于面板：刷新间隔、服务器地址与免责声明。
+/// 设置 / 关于面板：外观（跟随系统 / 深色 / 浅色）、刷新间隔、服务器地址与免责声明。
 struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(AppearanceMode.storageKey) private var appearanceRaw = AppearanceMode.system.rawValue
+
+    private var appearance: AppearanceMode {
+        AppearanceMode(rawValue: appearanceRaw) ?? .system
+    }
 
     var body: some View {
         NavigationStack {
@@ -11,9 +16,28 @@ struct SettingsView: View {
                 Theme.background.ignoresSafeArea()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
+                        section("外观") {
+                            Picker("显示模式", selection: $appearanceRaw) {
+                                ForEach(AppearanceMode.allCases) { mode in
+                                    Text(mode.label).tag(mode.rawValue)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .tint(Theme.gold)
+                            HStack(alignment: .top, spacing: 8) {
+                                Image(systemName: appearance.icon)
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(Theme.gold)
+                                    .padding(.top, 1)
+                                Text(appearance.footnote)
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(Theme.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
                         section("关于本应用") {
                             infoRow("名称", "车站信息屏")
-                            infoRow("版本", "1.0.1 (2)")
+                            infoRow("版本", "1.0.2 (3)")
                             infoRow("Bundle ID", "com.andy.stationscreenapp")
                             infoRow("最低系统", "iOS 17.0")
                         }
@@ -64,7 +88,6 @@ struct SettingsView: View {
             .toolbarBackground(Theme.panel, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
         }
-        .preferredColorScheme(.dark)
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: @escaping () -> Content) -> some View {

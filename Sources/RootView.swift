@@ -6,24 +6,33 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
-    var body: some View {
-        ZStack {
-            Theme.background.ignoresSafeArea()
-            VStack(spacing: 0) {
-                AppTopBar()
-                Rectangle()
-                    .fill(Theme.border)
-                    .frame(height: 1)
-                Group {
-                    switch store.mode {
-                    case .info:
-                        StationInfoView()
-                    case .board:
-                        ShowBoardView()
-                    }
+    /// 底栏选择与 `store.mode` 双向同步；切到「车站大屏」时重置翻页锚点。
+    private var tabSelection: Binding<AppStore.Mode> {
+        Binding(
+            get: { store.mode },
+            set: { newValue in
+                if newValue != store.mode {
+                    store.setMode(newValue)
                 }
             }
+        )
+    }
+
+    var body: some View {
+        TabView(selection: tabSelection) {
+            TabScaffold { StationInfoView() }
+                .tabItem {
+                    Label(AppStore.Mode.info.tabTitle, systemImage: AppStore.Mode.info.tabIcon)
+                }
+                .tag(AppStore.Mode.info)
+
+            TabScaffold { ShowBoardView() }
+                .tabItem {
+                    Label(AppStore.Mode.board.tabTitle, systemImage: AppStore.Mode.board.tabIcon)
+                }
+                .tag(AppStore.Mode.board)
         }
+        .tint(Theme.gold)
         .onReceive(ticker) { date in
             store.tick(date)
         }
@@ -47,7 +56,36 @@ struct RootView: View {
     }
 }
 
-/// 顶部栏：编号标题 + 实时北京时间 + 设置、01/02 切换、车站快捷切换。
+/// 底栏标签页共用的滚动骨架：顶部栏（标题 + 实时北京时间 + 设置 + 车站快捷切换）随内容一起滚动，
+/// 内容可滚到悬浮底栏下方，各页底部留有充足留白。
+struct TabScaffold<Content: View>: View {
+    @EnvironmentObject private var store: AppStore
+    private let content: () -> Content
+
+    init(@ViewBuilder content: @escaping () -> Content) {
+        self.content = content
+    }
+
+    var body: some View {
+        ZStack {
+            Theme.background.ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 0) {
+                    AppTopBar()
+                    Rectangle()
+                        .fill(Theme.border)
+                        .frame(height: 1)
+                    content()
+                }
+            }
+            .refreshable {
+                await store.refreshTrains(force: true)
+            }
+        }
+    }
+}
+
+/// 顶部栏：编号标题 + 实时北京时间 + 设置按钮 + 车站快捷切换（页面切换已改为原生底部标签栏）。
 struct AppTopBar: View {
     @EnvironmentObject private var store: AppStore
 
@@ -93,7 +131,6 @@ struct AppTopBar: View {
                 .accessibilityLabel("设置与关于")
             }
 
-            ModeSwitch()
             StationSwitchBar()
         }
         .padding(.horizontal, 16)
@@ -101,36 +138,6 @@ struct AppTopBar: View {
         .padding(.bottom, 12)
         .frame(maxWidth: Theme.contentMaxWidth)
         .frame(maxWidth: .infinity)
-    }
-}
-
-struct ModeSwitch: View {
-    @EnvironmentObject private var store: AppStore
-
-    var body: some View {
-        HStack(spacing: 8) {
-            switchButton(.info, title: "01 车站信息", icon: "list.bullet.rectangle")
-            switchButton(.board, title: "02 车站大屏", icon: "rectangle.split.2x1")
-        }
-    }
-
-    private func switchButton(_ mode: AppStore.Mode, title: String, icon: String) -> some View {
-        let active = store.mode == mode
-        return Button {
-            store.setMode(mode)
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: icon)
-                    .font(.system(size: 13, weight: .semibold))
-                Text(title)
-                    .font(.system(size: 14, weight: .semibold))
-            }
-            .foregroundStyle(active ? Theme.goldSoft : Theme.textSecondary)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 9)
-            .contentShape(Capsule())
-        }
-        .buttonStyle(LiquidGlassButtonStyle(shape: Capsule(), tone: active ? .primary : .neutral))
     }
 }
 
