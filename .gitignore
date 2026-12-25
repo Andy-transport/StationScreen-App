@@ -1,0 +1,13 @@
+# macOS / Xcode
+.DS_Store
+build/
+DerivedData/
+*.xcodeproj
+xcuserdata/
+
+# XcodeGen 由 project.yml 生成
+Resources/Info.plist
+
+# Python 缓存
+__pycache__/
+*.pyc
