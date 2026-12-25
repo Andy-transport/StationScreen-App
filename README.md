@@ -22,6 +22,7 @@
 - **车次行**：车次（等宽数字）、类型徽标、始发 → 终到、始发 / 终到 / 经停标签、到点 / 开点（跨日为 `次日`）、站台、检票口（固定 `—`，接口不提供）、状态徽标（`候车` / `即将发车` / `即将到达` / `停站中` / `已发车` / `已到达` / `—`）。
 - **刷新**：下拉刷新 + 45 秒自动刷新（与服务端缓存 TTL 一致），失败后 12 秒自动重试。
 - 布局自适应：iPhone 竖屏为三行卡片；iPad / 宽屏为完整表格列。
+- **液态玻璃**：全部按钮与交互控件采用暗金 Liquid Glass（iOS 26+ 系统原生 `glassEffect` / `.interactive()` 暖金染色；iOS 17–25 回退为 `ultraThinMaterial` + 镜面暖金描边 + 按压反馈）。
 
 ### 02 车站大屏
 
@@ -146,7 +147,7 @@ xcodebuild -project StationScreen.xcodeproj -scheme StationScreen \
 | --- | --- |
 | Bundle ID | `com.andy.stationscreenapp` |
 | 显示名称 | 车站信息屏 |
-| 版本 | 1.0 (1) |
+| 版本 | 1.0.1 (2) |
 | 最低 iOS | 17.0 |
 | 设备 | iPhone + iPad（iPhone 支持竖屏与横屏） |
 | ATS | `NSAppTransportSecurity → NSExceptionDomains → 39.106.52.177 → NSExceptionAllowsInsecureHTTPLoads = true`（仅该 IP） |

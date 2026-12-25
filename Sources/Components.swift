@@ -133,13 +133,12 @@ struct FilterChip: View {
                 Text(title)
                     .font(.system(size: 12, weight: .semibold))
             }
-            .foregroundStyle(selected ? Theme.gold : Theme.textSecondary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Capsule().fill(selected ? Theme.gold.opacity(0.16) : Theme.panel))
-            .overlay(Capsule().stroke(selected ? Theme.borderStrong : Theme.border, lineWidth: 1))
+            .foregroundStyle(selected ? Theme.goldSoft : Theme.textSecondary)
+            .padding(.horizontal, 11)
+            .padding(.vertical, 7)
+            .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LiquidGlassButtonStyle(shape: Capsule(), tone: selected ? .selected : .neutral))
     }
 }
 
@@ -196,12 +195,12 @@ struct InfoMessageCard: View {
                     } label: {
                         Text("重新加载")
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Theme.gold)
-                            .padding(.horizontal, 10)
+                            .foregroundStyle(Theme.goldSoft)
+                            .padding(.horizontal, 11)
                             .padding(.vertical, 6)
-                            .background(Capsule().stroke(Theme.borderStrong, lineWidth: 1))
+                            .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(LiquidGlassButtonStyle(shape: Capsule(), tone: .primary))
                 }
             }
         }
@@ -337,13 +336,12 @@ struct SourceCard: View {
                     Text("立即刷新")
                         .font(.system(size: 12, weight: .semibold))
                 }
-                .foregroundStyle(Theme.gold)
-                .padding(.horizontal, 9)
-                .padding(.vertical, 5)
-                .background(Capsule().fill(Theme.gold.opacity(0.10)))
-                .overlay(Capsule().stroke(Theme.borderStrong, lineWidth: 1))
+                .foregroundStyle(Theme.goldSoft)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(LiquidGlassButtonStyle(shape: Capsule(), tone: .primary))
         }
     }
 

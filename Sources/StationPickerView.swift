@@ -28,8 +28,17 @@ struct StationPickerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("关闭") { dismiss() }
-                        .foregroundStyle(Theme.gold)
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("关闭")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.goldSoft)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(LiquidGlassButtonStyle(shape: Capsule(), tone: .selected))
                 }
             }
             .toolbarBackground(Theme.panel, for: .navigationBar)
@@ -58,16 +67,18 @@ struct StationPickerView: View {
                         query = ""
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(Theme.textMuted)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(Theme.goldSoft)
+                            .frame(width: 26, height: 26)
+                            .contentShape(Circle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(LiquidGlassButtonStyle(shape: Circle(), tone: .neutral))
                     .accessibilityLabel("清空搜索")
                 }
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 9)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.panel))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.border, lineWidth: 1))
+            .padding(.vertical, 8)
+            .liquidGlass(in: RoundedRectangle(cornerRadius: 13, style: .continuous), tone: .neutral)
 
             Text(directorySummary)
                 .font(.system(size: 11))
@@ -166,12 +177,13 @@ struct StationPickerView: View {
                 }
             }
             .padding(10)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.panel))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(current ? Theme.borderStrong : Theme.border, lineWidth: 1)
-            )
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(
+            LiquidGlassButtonStyle(
+                shape: RoundedRectangle(cornerRadius: 14, style: .continuous),
+                tone: current ? .selected : .neutral
+            )
+        )
     }
 }

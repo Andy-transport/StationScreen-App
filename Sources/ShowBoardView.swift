@@ -155,13 +155,10 @@ struct DirectionSwitch: View {
     @EnvironmentObject private var store: AppStore
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             directionButton(.up, title: "上行", sub: "UP")
             directionButton(.down, title: "下行", sub: "DOWN")
         }
-        .padding(4)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.panel))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.border, lineWidth: 1))
     }
 
     private func directionButton(_ side: BoardRules.Direction, title: String, sub: String) -> some View {
@@ -176,15 +173,12 @@ struct DirectionSwitch: View {
                     .font(.system(size: 10, weight: .semibold, design: .monospaced))
                     .opacity(0.75)
             }
-            .foregroundStyle(active ? Theme.background : Theme.textSecondary)
+            .foregroundStyle(active ? Theme.goldSoft : Theme.textSecondary)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(active ? Theme.gold : Color.clear)
-            )
+            .padding(.vertical, 9)
+            .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LiquidGlassButtonStyle(shape: Capsule(), tone: active ? .primary : .neutral))
     }
 }
 

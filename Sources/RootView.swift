@@ -84,13 +84,12 @@ struct AppTopBar: View {
                     store.showSettings = true
                 } label: {
                     Image(systemName: "gearshape")
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(Theme.gold)
-                        .frame(width: 36, height: 36)
-                        .background(Circle().fill(Theme.panel))
-                        .overlay(Circle().stroke(Theme.border, lineWidth: 1))
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.goldSoft)
+                        .frame(width: 38, height: 38)
+                        .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(LiquidGlassButtonStyle(shape: Circle(), tone: .neutral))
                 .accessibilityLabel("设置与关于")
             }
 
@@ -109,13 +108,10 @@ struct ModeSwitch: View {
     @EnvironmentObject private var store: AppStore
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             switchButton(.info, title: "01 车站信息", icon: "list.bullet.rectangle")
             switchButton(.board, title: "02 车站大屏", icon: "rectangle.split.2x1")
         }
-        .padding(4)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.panel))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.border, lineWidth: 1))
     }
 
     private func switchButton(_ mode: AppStore.Mode, title: String, icon: String) -> some View {
@@ -129,15 +125,12 @@ struct ModeSwitch: View {
                 Text(title)
                     .font(.system(size: 14, weight: .semibold))
             }
-            .foregroundStyle(active ? Theme.background : Theme.textSecondary)
+            .foregroundStyle(active ? Theme.goldSoft : Theme.textSecondary)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(active ? Theme.gold : Color.clear)
-            )
+            .padding(.vertical, 9)
+            .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LiquidGlassButtonStyle(shape: Capsule(), tone: active ? .primary : .neutral))
     }
 }
 
@@ -160,21 +153,19 @@ struct StationSwitchBar: View {
                             .font(.system(size: 12, weight: .semibold))
                     }
                     .foregroundStyle(Theme.textSecondary)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Capsule().fill(Theme.panel))
-                    .overlay(Capsule().stroke(Theme.border, lineWidth: 1))
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 7)
+                    .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(LiquidGlassButtonStyle(shape: Capsule(), tone: .neutral))
 
                 if !store.isCurrentStationQuick {
                     Text(store.currentStation.name)
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Theme.gold)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(Theme.gold.opacity(0.14)))
-                        .overlay(Capsule().stroke(Theme.borderStrong, lineWidth: 1))
+                        .foregroundStyle(Theme.goldSoft)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 7)
+                        .liquidGlass(tone: .selected)
                 }
             }
         }
@@ -187,12 +178,11 @@ struct StationSwitchBar: View {
         } label: {
             Text(station.name)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(active ? Theme.gold : Theme.textSecondary)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Capsule().fill(active ? Theme.gold.opacity(0.16) : Theme.panel))
-                .overlay(Capsule().stroke(active ? Theme.borderStrong : Theme.border, lineWidth: 1))
+                .foregroundStyle(active ? Theme.goldSoft : Theme.textSecondary)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 7)
+                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LiquidGlassButtonStyle(shape: Capsule(), tone: active ? .selected : .neutral))
     }
 }

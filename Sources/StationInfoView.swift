@@ -155,16 +155,18 @@ struct InfoFilterBar: View {
                         store.infoQuery = ""
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(Theme.textMuted)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(Theme.goldSoft)
+                            .frame(width: 26, height: 26)
+                            .contentShape(Circle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(LiquidGlassButtonStyle(shape: Circle(), tone: .neutral))
                     .accessibilityLabel("清空搜索")
                 }
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 9)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.panel))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.border, lineWidth: 1))
+            .padding(.vertical, 8)
+            .liquidGlass(in: RoundedRectangle(cornerRadius: 13, style: .continuous), tone: .neutral)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {

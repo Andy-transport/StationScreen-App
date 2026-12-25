@@ -13,7 +13,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         section("关于本应用") {
                             infoRow("名称", "车站信息屏")
-                            infoRow("版本", "1.0 (1)")
+                            infoRow("版本", "1.0.1 (2)")
                             infoRow("Bundle ID", "com.andy.stationscreenapp")
                             infoRow("最低系统", "iOS 17.0")
                         }
@@ -48,8 +48,17 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("完成") { dismiss() }
-                        .foregroundStyle(Theme.gold)
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("完成")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.goldSoft)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(LiquidGlassButtonStyle(shape: Capsule(), tone: .selected))
                 }
             }
             .toolbarBackground(Theme.panel, for: .navigationBar)
