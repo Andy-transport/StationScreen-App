@@ -1,6 +1,6 @@
 # StationScreen-App（车站信息屏）
 
-纯原生 **SwiftUI（iOS 17+，XcodeGen，零 WebView）** 的铁路车站旅客信息屏客户端，复刻 `http://39.106.52.177:4310/` 的「01 车站信息」与「02 车站大屏」两大板块。
+纯原生 **SwiftUI（iOS 17+，XcodeGen，零 WebView）** 的铁路车站旅客信息屏客户端，复刻 `http://39.106.52.177:4310/` 的「01 车站信息」「02 车站大屏」「03 运行时刻」「04 列车位置」四大板块（后两个为本地演示推演，见下文）。
 
 > **合规与免责声明**
 > - **仅限个人侧载使用**，请勿直接提交 App Store。
@@ -39,6 +39,17 @@
 - **班级行**：计划开点（跨日标 `次日`）、车次、类型、始发 → 终到、站台、状态徽标（`检票` / `候车` / `后续`）。
 - 底部翻页信息：`第 x/y 页 · 距翻页 n 秒 · 共 n 条`。
 
+### 03 运行时刻 / 04 列车位置（v1.0.4，本地演示推演）
+
+- 与网页端 `data.js` / `board_model.js` / `satellite_map.js` / `app.js` 对照的本地演示时刻表（北京丰台：京广高铁方向 / 京广—陇海方向 / 京原方向；哈尔滨站：哈尔滨环线 / 哈大方向，共 12 趟演示列车），**不来自 12306，也不与大屏真实车次联动**。
+- **四个板块独立副本**：03 / 04 各自独立存档（`UserDefaults` JSON）与独立虚拟时钟（默认当天 08:10:00、1×），互不联动，也不影响 01 / 02 的车站选择。
+- **虚拟时钟条**：日期 / 时刻、暂停 / 播放、倍速 `1× / 10× / 60× / 300×`、跳转到时刻；时钟动作（含 0.25 秒节拍换算）与网页端 `newClock / getNowMs / applyClockAction` 一致。
+- **03 运行时刻**（`TimetableView.swift`）：SwiftUI `Canvas` 时间—空间运行图（横轴时间、纵轴车站，斜线 = 运行、横段 = 停站、竖虚线 = 当前推演时刻），时间范围为全部列车到发时刻 ± 45 分钟取整到 30 分钟；刻度 15 / 30 / 60 / 90 分钟；视图缩放 `全程 / 1.5× / 2×`（以当前时刻为中心 + 横向滚动自动定位）；点击运行线 / 车次标签 / 底部图例选中高亮；已选列车详情卡（检票口、站台、当前区间、下一站、状态胶囊、各站到发时刻）；`模拟晚点 +10 分` / `恢复正点`（只改本板块副本）。
+- **04 列车位置**（`PositionView.swift`）：
+  - **线路示意**：`Canvas` 暗金风格线路示意图（`ROUTE_SEED.layout` 坐标，不按地理投影），逐秒插值列车位置与状态配色（运行中 / 停站中 / 候车 / 晚点），同站多车错开、标签贪心避让，点击列车点 / 标签选中。
+  - **卫星底图**（`SatelliteTileMap.swift`）：纯原生 TileMap，按 Web Mercator 拉取公开 HTTPS `Esri World Imagery` 瓦片（`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}`，`URLSession` + `NSCache` 内存缓存），支持拖动平移、双指捏合缩放、`＋` / `－` / `全览` 按钮；叠加近似演示坐标站点、站点间直线示意与实时列车标记，显式保留 Esri 署名 `Tiles © Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community`；ATS 默认允许 HTTPS，无需定位权限。
+  - 本线列车列表（有实时位置的排前）、`POSITION · 当前推断` 详情卡（状态、当前阶段、所在区间、检票口 / 站台）、`模拟晚点 +10 分` / `恢复正点`、本地推演免责说明。
+
 ### 车站切换与目录
 
 - 快捷车站按钮：**北京丰台**（默认）、**哈尔滨站** + 「全国车站」搜索选择器。
@@ -49,10 +60,10 @@
 
 - 外观（跟随系统 / 深色 / 浅色）、启动动画（550W 片头）开关、版本、Bundle ID、最低系统；自动刷新 45 秒 / 失败重试 12 秒 / 每页 14 条 · 20 秒翻页；当前服务器 `http://39.106.52.177:4310`；全国车站目录来源与数量；ATS 说明；免责声明。
 
-### v1 不包含
+### 不包含
 
-- `03 运行时刻`、`04 列车位置`（网页端本身也是本地演示数据，未纳入本 App）。
-- 车站语音播报音频素材（网页端基于用户本地音频包合成，不纳入 v1）。
+- 车站语音播报音频素材与自定义拼接（网页端基于用户本地语音包合成，未纳入本 App）。
+- LBJ 来车信息（电脑端 BLE 桥，不纳入本 App）。
 - 任何 WebView 套壳。
 
 ## 真实接口字段（2026-12-25 于网页端检查）
@@ -110,7 +121,7 @@ StationScreen-App/
 ├── project.yml                       # XcodeGen 工程定义（iOS 17.0+，无第三方依赖）
 ├── Sources/
 │   ├── StationScreenApp.swift        # @main App 入口（外观偏好 → preferredColorScheme，默认跟随系统）
-│   ├── RootView.swift                # 根视图、原生底部 TabView（车站信息 / 车站大屏）、顶部栏、车站快捷切换、片头叠加
+│   ├── RootView.swift                # 根视图、原生底部 TabView（信息 / 大屏 / 时刻 / 位置）、顶部栏、车站快捷切换、片头叠加
 │   ├── SplashIntroView.swift         # 「550W 站务推演」纯原生 SwiftUI 启动动画（Canvas 雷达环 + 进度条 + 跳过）
 │   ├── AppStore.swift                # 状态、45 秒自动刷新 / 12 秒重试、筛选、搜索、持久化
 │   ├── APIClient.swift               # /api/stations 与 /api/screen/trains 的 JSON 客户端
@@ -121,6 +132,13 @@ StationScreen-App/
 │   ├── StationInfoView.swift         # 01 车站信息
 │   ├── ShowBoardView.swift           # 02 车站大屏（自适应并排 / 分段）
 │   ├── StationPickerView.swift       # 全国车站搜索选择器
+│   ├── DemoData.swift                # 03 / 04 本地演示时刻表（routes / stations / layout / trains，对照 data.js）
+│   ├── DemoEngine.swift              # 虚拟时钟、routeStatus / trainPositionInfo / diagramTimes、Web Mercator 瓦片数学
+│   ├── DemoBoardStores.swift         # 03 / 04 各自独立的存档与虚拟时钟（UserDefaults）
+│   ├── DemoControls.swift            # 虚拟时钟条、车站切换、分段控件、状态胶囊、图例等
+│   ├── TimetableView.swift           # 03 运行时刻（Canvas 时间—空间运行图 + 详情卡）
+│   ├── PositionView.swift            # 04 列车位置（线路示意 Canvas + 详情卡 / 列表）
+│   ├── SatelliteTileMap.swift        # 04 卫星底图（原生 Esri 瓦片 + 叠加层 + 署名）
 │   └── SettingsView.swift            # 设置 / 关于面板
 ├── Resources/
 │   └── Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png  # 原创图标
@@ -151,7 +169,7 @@ xcodebuild -project StationScreen.xcodeproj -scheme StationScreen \
 | --- | --- |
 | Bundle ID | `com.andy.stationscreenapp` |
 | 显示名称 | 车站信息屏 |
-| 版本 | 1.0.3 (4) |
+| 版本 | 1.0.4 (5) |
 | 最低 iOS | 17.0 |
 | 设备 | iPhone + iPad（iPhone 支持竖屏与横屏） |
 | ATS | `NSAppTransportSecurity → NSExceptionDomains → 39.106.52.177 → NSExceptionAllowsInsecureHTTPLoads = true`（仅该 IP） |

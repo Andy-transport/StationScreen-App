@@ -36,6 +36,18 @@ struct RootView: View {
                         Label(AppStore.Mode.board.tabTitle, systemImage: AppStore.Mode.board.tabIcon)
                     }
                     .tag(AppStore.Mode.board)
+
+                TabScaffold(showsStationSwitch: false) { TimetableView() }
+                    .tabItem {
+                        Label(AppStore.Mode.timetable.tabTitle, systemImage: AppStore.Mode.timetable.tabIcon)
+                    }
+                    .tag(AppStore.Mode.timetable)
+
+                TabScaffold(showsStationSwitch: false) { PositionView() }
+                    .tabItem {
+                        Label(AppStore.Mode.position.tabTitle, systemImage: AppStore.Mode.position.tabIcon)
+                    }
+                    .tag(AppStore.Mode.position)
             }
             .tint(Theme.gold)
             .onReceive(ticker) { date in
@@ -84,28 +96,40 @@ struct RootView: View {
 
 /// 底栏标签页共用的滚动骨架：顶部栏（标题 + 实时北京时间 + 设置 + 车站快捷切换）随内容一起滚动，
 /// 内容可滚到悬浮底栏下方，各页底部留有充足留白。
+/// 03 运行时刻 / 04 列车位置使用各自独立的 北京丰台 / 哈尔滨站 切换（showsStationSwitch = false），
+/// 顶部栏不再显示 01 / 02 的全国车站切换条，也不启用下拉刷新。
 struct TabScaffold<Content: View>: View {
     @EnvironmentObject private var store: AppStore
+    private let showsStationSwitch: Bool
     private let content: () -> Content
 
-    init(@ViewBuilder content: @escaping () -> Content) {
+    init(showsStationSwitch: Bool = true, @ViewBuilder content: @escaping () -> Content) {
+        self.showsStationSwitch = showsStationSwitch
         self.content = content
+    }
+
+    private var scrollBody: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                AppTopBar(showsStationSwitch: showsStationSwitch)
+                Rectangle()
+                    .fill(Theme.border)
+                    .frame(height: 1)
+                content()
+            }
+        }
     }
 
     var body: some View {
         ZStack {
             Theme.background.ignoresSafeArea()
-            ScrollView {
-                VStack(spacing: 0) {
-                    AppTopBar()
-                    Rectangle()
-                        .fill(Theme.border)
-                        .frame(height: 1)
-                    content()
-                }
-            }
-            .refreshable {
-                await store.refreshTrains(force: true)
+            if showsStationSwitch {
+                scrollBody
+                    .refreshable {
+                        await store.refreshTrains(force: true)
+                    }
+            } else {
+                scrollBody
             }
         }
     }
@@ -114,6 +138,7 @@ struct TabScaffold<Content: View>: View {
 /// 顶部栏：编号标题 + 实时北京时间 + 设置按钮 + 车站快捷切换（页面切换已改为原生底部标签栏）。
 struct AppTopBar: View {
     @EnvironmentObject private var store: AppStore
+    var showsStationSwitch: Bool = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -157,7 +182,9 @@ struct AppTopBar: View {
                 .accessibilityLabel("设置与关于")
             }
 
-            StationSwitchBar()
+            if showsStationSwitch {
+                StationSwitchBar()
+            }
         }
         .padding(.horizontal, 16)
         .padding(.top, 10)

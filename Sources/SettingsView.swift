@@ -53,7 +53,7 @@ struct SettingsView: View {
                         }
                         section("关于本应用") {
                             infoRow("名称", "车站信息屏")
-                            infoRow("版本", "1.0.3 (4)")
+                            infoRow("版本", "1.0.4 (5)")
                             infoRow("Bundle ID", "com.andy.stationscreenapp")
                             infoRow("最低系统", "iOS 17.0")
                         }
@@ -72,8 +72,16 @@ struct SettingsView: View {
                             infoRow("车站目录", "\(store.directory.count) 站 · \(store.directory.sourceName)")
                             infoRow("ATS 例外", "仅对 39.106.52.177 开放 HTTP 明文")
                         }
+                        section("03 运行时刻 / 04 列车位置") {
+                            infoRow("数据", "本地演示推演时刻表（不来自 12306，不与大屏真实车次联动）")
+                            infoRow("独立副本", "四个板块各自独立存档、独立虚拟时钟，互不联动")
+                            infoRow("虚拟时钟", "1× / 10× / 60× / 300× · 暂停 / 播放 · 跳转到时刻")
+                            infoRow("运行图", "时间—空间运行图 全程 / 1.5× / 2× · 模拟晚点 +10 分 / 恢复正点")
+                            infoRow("卫星底图", "Esri World Imagery 公开 HTTPS 瓦片（需联网）· 拖动平移 / 双指缩放 / ＋ － 全览")
+                            infoRow("署名", "Tiles © Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community")
+                        }
                         section("免责声明") {
-                            Text("仅限个人侧载 · 非官方数据。车次来自 12306 微信小程序「车站大屏」接口的非官方代理，不是铁路官方授权实时数据；不提供正晚点与检票口，接口缺失字段显示「—」。车站大屏的上行 / 下行按车次号末位奇偶推断，检票 / 候车按计划开点本地推断，均仅供参考。")
+                            Text("仅限个人侧载 · 非官方数据。01 / 02 车次来自 12306 微信小程序「车站大屏」接口的非官方代理，不是铁路官方授权实时数据；不提供正晚点与检票口，接口缺失字段显示「—」。车站大屏的上行 / 下行按车次号末位奇偶推断，检票 / 候车按计划开点本地推断，均仅供参考。03 运行时刻 / 04 列车位置为本地演示推演：演示时刻表 + 虚拟时钟，不是真实列车时刻或位置，也不与大屏的真实车次联动；「模拟晚点」只改动当前板块的副本。卫星底图仅使用公开影像（Esri World Imagery，需联网）作为可拖动背景，站点为近似演示坐标，连线为站点间直线示意，不代表实际铁路走向，列车标记仍为本地推演，非真实列车定位。")
                                 .font(.system(size: 12))
                                 .foregroundStyle(Theme.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)

@@ -6,29 +6,58 @@ final class AppStore: ObservableObject {
     enum Mode: String {
         case info
         case board
+        case timetable
+        case position
 
         var eyebrow: String {
-            self == .info ? "01 / STATION LIVE" : "02 / SHOWBOARD"
+            switch self {
+            case .info: return "01 / STATION LIVE"
+            case .board: return "02 / SHOWBOARD"
+            case .timetable: return "03 / TIMETABLE"
+            case .position: return "04 / POSITION"
+            }
         }
 
         var title: String {
-            self == .info ? "车站信息" : "车站大屏"
+            switch self {
+            case .info: return "车站信息"
+            case .board: return "车站大屏"
+            case .timetable: return "列车运行时刻"
+            case .position: return "列车位置"
+            }
         }
 
         var subtitle: String {
-            self == .info
-                ? "非官方 12306 小程序接口代理 · 不含正晚点"
-                : "左列上行 · 右列下行 · 1 小时内检票 / 候车优先（本地推断）"
+            switch self {
+            case .info:
+                return "非官方 12306 小程序接口代理 · 不含正晚点"
+            case .board:
+                return "左列上行 · 右列下行 · 1 小时内检票 / 候车优先（本地推断）"
+            case .timetable:
+                return "时间—空间运行图：时间从左往右流动 · 本地演示推演，不关联大屏或位置板块"
+            case .position:
+                return "线路示意或卫星底图：站点为近似演示坐标，列车位置为本地推演，非真实定位"
+            }
         }
 
-        /// 底部标签栏标题。
+        /// 底部标签栏标题（4 个原生 Tab：信息 / 大屏 / 时刻 / 位置）。
         var tabTitle: String {
-            self == .info ? "车站信息" : "车站大屏"
+            switch self {
+            case .info: return "信息"
+            case .board: return "大屏"
+            case .timetable: return "时刻"
+            case .position: return "位置"
+            }
         }
 
         /// 底部标签栏 SF Symbol。
         var tabIcon: String {
-            self == .info ? "list.bullet.rectangle" : "rectangle.split.2x1"
+            switch self {
+            case .info: return "list.bullet.rectangle"
+            case .board: return "rectangle.split.2x1"
+            case .timetable: return "chart.xyaxis.line"
+            case .position: return "location.north.line"
+            }
         }
     }
 

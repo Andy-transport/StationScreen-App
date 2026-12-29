@@ -64,6 +64,11 @@ enum Theme {
     static let cyan = Color(light: 0x0D7482, dark: 0x5FC9D6)
     static let gray = Color(light: 0x646B76, dark: 0x8C939C)
     static let red = Color(light: 0xB03A2A, dark: 0xE07A6E)
+    /// 03 / 04 本地推演配色：暖金（下行）、冰蓝（上行）、环线冰青、推演晚点橙。
+    static let toneGold = Color(light: 0xB07A1A, dark: 0xF2C66D)
+    static let toneBlue = Color(light: 0x1E76B0, dark: 0x75C7E8)
+    static let toneIce = Color(light: 0x178FA8, dark: 0x8BD8EF)
+    static let orange = Color(light: 0xC2571A, dark: 0xFF9B4C)
     /// 浅色卡片的轻柔投影；深色保持无投影。
     static let shadow = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
