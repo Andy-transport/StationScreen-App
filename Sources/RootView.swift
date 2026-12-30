@@ -3,6 +3,7 @@ import Combine
 
 struct RootView: View {
     @EnvironmentObject private var store: AppStore
+    @EnvironmentObject private var voice: VoiceService
     @Environment(\.scenePhase) private var scenePhase
     /// 「启动动画（550W 片头）」开关（默认开启，可在 设置 → 启动动画 关闭）。
     @AppStorage(SplashIntroView.storageKey) private var showSplashEnabled = true
@@ -52,6 +53,9 @@ struct RootView: View {
             .tint(Theme.gold)
             .onReceive(ticker) { date in
                 store.tick(date)
+                if store.mode == .info {
+                    voice.tick(now: date, payload: store.currentSlot.payload, stationId: store.selectedStationID)
+                }
             }
             .onAppear {
                 store.start()

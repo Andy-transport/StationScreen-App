@@ -3,12 +3,15 @@ import SwiftUI
 /// 01 车站信息：实时车次列表 + 搜索 + 筛选。
 struct StationInfoView: View {
     @EnvironmentObject private var store: AppStore
+    @EnvironmentObject private var voice: VoiceService
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var voiceTarget: VoiceTrialTarget?
 
     var body: some View {
         let slot = store.currentSlot
         let wide = sizeClass == .regular
         VStack(alignment: .leading, spacing: 14) {
+                StationVoiceCard()
                 SourceCard(slot: slot)
                 StationIdentityCard()
 
@@ -19,7 +22,14 @@ struct StationInfoView: View {
                     if rows.isEmpty {
                         emptyCard(payload: payload)
                     } else {
-                        TrainRowsSection(rows: rows, boardDate: payload.date, wide: wide)
+                        TrainRowsSection(rows: rows, boardDate: payload.date, wide: wide) { train in
+                            voiceTarget = VoiceTrialTarget(
+                                id: train.id.isEmpty ? train.trainNo : train.id,
+                                train: train,
+                                boardDate: payload.date,
+                                stationId: store.selectedStationID
+                            )
+                        }
                     }
                 } else if slot.loading {
                     InfoMessageCard(
@@ -48,6 +58,11 @@ struct StationInfoView: View {
         .padding(.bottom, 112)
         .frame(maxWidth: Theme.contentMaxWidth)
         .frame(maxWidth: .infinity)
+        .sheet(item: $voiceTarget) { target in
+            VoiceTrialSheet(target: target)
+                .environmentObject(store)
+                .environmentObject(voice)
+        }
     }
 
     private func emptyCard(payload: TrainsResponse) -> some View {
@@ -191,6 +206,7 @@ struct TrainRowsSection: View {
     let rows: [Train]
     let boardDate: String
     let wide: Bool
+    let onSelect: (Train) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -200,6 +216,10 @@ struct TrainRowsSection: View {
             LazyVStack(spacing: 8) {
                 ForEach(rows.indices, id: \.self) { index in
                     TrainRowView(train: rows[index], boardDate: boardDate, wide: wide)
+                        .contentShape(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous))
+                        .onTapGesture { onSelect(rows[index]) }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityHint("点击打开播报试听")
                 }
             }
         }

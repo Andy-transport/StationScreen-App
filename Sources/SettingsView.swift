@@ -53,7 +53,7 @@ struct SettingsView: View {
                         }
                         section("关于本应用") {
                             infoRow("名称", "车站信息屏")
-                            infoRow("版本", "1.0.4 (5)")
+                            infoRow("版本", "1.0.5 (6)")
                             infoRow("Bundle ID", "com.andy.stationscreenapp")
                             infoRow("最低系统", "iOS 17.0")
                         }
@@ -68,9 +68,15 @@ struct SettingsView: View {
                                 .font(.system(size: 13, weight: .medium, design: .monospaced))
                                 .foregroundStyle(Theme.gold)
                                 .textSelection(.enabled)
-                            infoRow("接口", "/api/screen/trains · /api/stations")
+                            infoRow("接口", "/api/screen/trains · /api/stations · /api/announcements/synthesize")
                             infoRow("车站目录", "\(store.directory.count) 站 · \(store.directory.sourceName)")
                             infoRow("ATS 例外", "仅对 39.106.52.177 开放 HTTP 明文")
+                        }
+                        section("01 车站语音播报") {
+                            infoRow("自动播报", "本地按计划时刻推算：检票为开点前 20 分、催促为开点前 10 分、停止检票为开点前 5 分\n到站：终到按计划到点，过路车提前 10 分作到站预告")
+                            infoRow("试听", "点 01 车站信息里的任意车次，弹出「{车次} 次播报试听」，可选 检票 / 到站 / 催促 / 停止检票 试听")
+                            infoRow("音频", "云端 POST /api/announcements/synthesize 合成 WAV（需联网）；原生 AVAudioSession(.playback) + AVAudioPlayer 播放")
+                            infoRow("非官方", "本地推算 · 非官方播音；不代表实际检票、正晚点或官方调度")
                         }
                         section("03 运行时刻 / 04 列车位置") {
                             infoRow("数据", "本地演示推演时刻表（不来自 12306，不与大屏真实车次联动）")
@@ -81,7 +87,7 @@ struct SettingsView: View {
                             infoRow("署名", "Tiles © Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community")
                         }
                         section("免责声明") {
-                            Text("仅限个人侧载 · 非官方数据。01 / 02 车次来自 12306 微信小程序「车站大屏」接口的非官方代理，不是铁路官方授权实时数据；不提供正晚点与检票口，接口缺失字段显示「—」。车站大屏的上行 / 下行按车次号末位奇偶推断，检票 / 候车按计划开点本地推断，均仅供参考。03 运行时刻 / 04 列车位置为本地演示推演：演示时刻表 + 虚拟时钟，不是真实列车时刻或位置，也不与大屏的真实车次联动；「模拟晚点」只改动当前板块的副本。卫星底图仅使用公开影像（Esri World Imagery，需联网）作为可拖动背景，站点为近似演示坐标，连线为站点间直线示意，不代表实际铁路走向，列车标记仍为本地推演，非真实列车定位。")
+                            Text("仅限个人侧载 · 非官方数据。01 / 02 车次来自 12306 微信小程序「车站大屏」接口的非官方代理，不是铁路官方授权实时数据；不提供正晚点与检票口，接口缺失字段显示「—」。车站大屏的上行 / 下行按车次号末位奇偶推断，检票 / 候车按计划开点本地推断，均仅供参考。01 车站信息里的「车站语音播报」为本地按计划时刻推算的辅助播报：检票 / 催促 / 停止检票分别为开点前 20 / 10 / 5 分，到站为计划到点（过路车提前 10 分预告）；音频由服务器 /api/announcements/synthesize 接口拼接预录素材（需联网），非铁路官方播音，也不代表实际检票或正晚点。03 运行时刻 / 04 列车位置为本地演示推演：演示时刻表 + 虚拟时钟，不是真实列车时刻或位置，也不与大屏的真实车次联动；「模拟晚点」只改动当前板块的副本。卫星底图仅使用公开影像（Esri World Imagery，需联网）作为可拖动背景，站点为近似演示坐标，连线为站点间直线示意，不代表实际铁路走向，列车标记仍为本地推演，非真实列车定位。")
                                 .font(.system(size: 12))
                                 .foregroundStyle(Theme.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
