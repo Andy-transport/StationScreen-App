@@ -34,7 +34,7 @@ final class AppStore: ObservableObject {
             case .board:
                 return "左列上行 · 右列下行 · 1 小时内检票 / 候车优先（本地推断）"
             case .timetable:
-                return "时间—空间运行图：时间从左往右流动 · 本地演示推演，不关联大屏或位置板块"
+                return "全国铁路运行图：站序与时刻来自路路通离线包（非官方、非实时）；横轴沿底部为站序，右侧纵轴为时间（向下流动）。本站时钟是虚拟推演，不关联大屏或位置板块。"
             case .position:
                 return "线路示意或卫星底图：站点为近似演示坐标，列车位置为本地推演，非真实定位"
             }

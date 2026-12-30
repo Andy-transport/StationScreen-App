@@ -1,6 +1,6 @@
 # StationScreen-App（车站信息屏）
 
-纯原生 **SwiftUI（iOS 17+，XcodeGen，零 WebView）** 的铁路车站旅客信息屏客户端，复刻 `http://39.106.52.177:4310/` 的「01 车站信息」「02 车站大屏」「03 运行时刻」「04 列车位置」四大板块（后两个为本地演示推演，见下文）。
+纯原生 **SwiftUI（iOS 17+，XcodeGen，零 WebView）** 的铁路车站旅客信息屏客户端，复刻 `http://39.106.52.177:4310/` 的「01 车站信息」「02 车站大屏」「03 运行时刻」「04 列车位置」四大板块（03 为全国铁路运行图，04 为本地演示推演，见下文）。
 
 > **合规与免责声明**
 > - **仅限个人侧载使用**，请勿直接提交 App Store。
@@ -46,12 +46,24 @@
 - **班级行**：计划开点（跨日标 `次日`）、车次、类型、始发 → 终到、站台、状态徽标（`检票` / `候车` / `后续`）。
 - 底部翻页信息：`第 x/y 页 · 距翻页 n 秒 · 共 n 条`。
 
-### 03 运行时刻 / 04 列车位置（v1.0.4，本地演示推演）
+### 03 运行时刻（v1.0.6，全国铁路运行图）
+
+- **03 运行时刻 · 全国铁路运行图（v1.0.6）**（`TimetableView.swift` + `RailDataModels.swift` + `RailDataRepository.swift`）：
+  - **运行时拉取 + 本地缓存**：进入本板块时后台线程用 `URLSession` 拉取 `http://39.106.52.177:4310/site/rail_data.js`（约 3.41 MB ES Module 文本，路路通离线线路包，非官方、非实时），提取 `RAIL_META` / `RAIL_TYPE_LABELS` / `RAIL_LINES` / `RAIL_DEFAULT_LINE` 的严格 JSON 解析（659 条线路、436 条可绘、24874 条车次行），缓存到 `Caches/rail_data.js`；「刷新数据」按钮可随时重拉；失败时保留缓存并提示；**离线包不随 IPA 打包**。首次离线且无缓存时，界面显示「运行图数据加载失败」+ 重试，并**优雅回退到原有本地演示推演**（`DemoTimetableFallbackView`，即 v1.0.4/v1.0.5 的 `DemoData` / `DemoEngine` 演示运行图，含演示车站切换）。
+  - **模型与口径**（与网页端 `app.js` 一致）：`displayTrainNo` 去除车次末尾表示内部时刻变体的单个大写字母，每线合并时刻变体（优先保留原表无后缀那行；京沪高速线 1210 → 1016 列）；每线独立时间域（`start = max(0, floor((min−20)/60)×60)`、`end = max(start+180, ceil((max+20)/60)×60)`）；状态机 `待发 / 候车 / 停站中 / 在途 / 已到达`；`railClockLabel`（`次日 HH:mm`）与 `railAxisClock`（`24:00+` 连续小时）；在途位置线性插值。
+  - **独立虚拟时钟**：本板块独立于 01 / 02 / 04；默认当天 `08:10:00`、`1×`、运行中；`1× / 10× / 60× / 300×`、暂停 / 继续、跳转到 `HH:mm`。
+  - **运行图 Canvas**（暗色 `#05090E`）：横轴沿底部为站序（按缩放 `labelEvery` 抽稀），右侧纵轴为时间向下流动；1000+ 列运行线合并路径绘制（按可见时间 / 站序裁剪、选中车次最后加粗发光）；网格步长 `[10,15,20,30,60,120,180,240,360,480,720]` 分钟；当前时刻横虚线 + `现在 HH:mm` + 已通过区段半透明遮罩 + 在途圆点（选中 5.2 / 普通 3.6）。
+  - **手势与工具条**：单指拖动平移（≥5pt，自动取消跟随）、双指捏合缩放 1×–12×（以两指中点为锚点）、`跟随` / `全景` / `＋` / `－`（×1.5）与百分比显示、`线路选择`。
+  - **线路选择 Sheet**：按线名或站名搜索，类别 `全部 / 高速 / 普速 / 可绘`，显示里程、站数、可绘车次数（结果超过 160 条截断提示）；切换线路重置选中为首个显示车次、清空晚点并回到全景。
+  - **已选列车面板**：默认选中该线首个显示车次（京沪高速线为 `D1602`）；`SELECTED SERVICE · 已选列车`、车次、`类别 · 方向 · 线名`、首站 → 末站、状态 pill、`推演晚点 +N 分` tag、始发 / 终到 / 停站数 / 当前推算四格、`模拟晚点 +10 分` / `恢复正点`、停站时间线（含 `次日 HH:mm`，原表车次名与显示不同时给出提示）。
+  - **状态持久化**（`UserDefaults` 键 `stationscreen.rail.timetable`）：选中线路、选中车次、缩放、跟随、模拟晚点；虚拟时钟每次启动从当天 08:10 开始。
+  - 数据口径脚注、加载 / 失败 / 无可绘线路空态文案、meta 行（`高速 · 1318 km · 共 1016 列（原表 1210 条，已合并时刻变体）`）与图例提示均对齐网页端。
+
+### 04 列车位置（v1.0.4，本地演示推演）
 
 - 与网页端 `data.js` / `board_model.js` / `satellite_map.js` / `app.js` 对照的本地演示时刻表（北京丰台：京广高铁方向 / 京广—陇海方向 / 京原方向；哈尔滨站：哈尔滨环线 / 哈大方向，共 12 趟演示列车），**不来自 12306，也不与大屏真实车次联动**。
-- **四个板块独立副本**：03 / 04 各自独立存档（`UserDefaults` JSON）与独立虚拟时钟（默认当天 08:10:00、1×），互不联动，也不影响 01 / 02 的车站选择。
+- **四个板块独立副本**：03（全国运行图）与 04 各自独立存档（`UserDefaults` JSON）与独立虚拟时钟（默认当天 08:10:00、1×），互不联动，也不影响 01 / 02 的车站选择。
 - **虚拟时钟条**：日期 / 时刻、暂停 / 播放、倍速 `1× / 10× / 60× / 300×`、跳转到时刻；时钟动作（含 0.25 秒节拍换算）与网页端 `newClock / getNowMs / applyClockAction` 一致。
-- **03 运行时刻**（`TimetableView.swift`）：SwiftUI `Canvas` 时间—空间运行图（横轴时间、纵轴车站，斜线 = 运行、横段 = 停站、竖虚线 = 当前推演时刻），时间范围为全部列车到发时刻 ± 45 分钟取整到 30 分钟；刻度 15 / 30 / 60 / 90 分钟；视图缩放 `全程 / 1.5× / 2×`（以当前时刻为中心 + 横向滚动自动定位）；点击运行线 / 车次标签 / 底部图例选中高亮；已选列车详情卡（检票口、站台、当前区间、下一站、状态胶囊、各站到发时刻）；`模拟晚点 +10 分` / `恢复正点`（只改本板块副本）。
 - **04 列车位置**（`PositionView.swift`）：
   - **线路示意**：`Canvas` 暗金风格线路示意图（`ROUTE_SEED.layout` 坐标，不按地理投影），逐秒插值列车位置与状态配色（运行中 / 停站中 / 候车 / 晚点），同站多车错开、标签贪心避让，点击列车点 / 标签选中。
   - **卫星底图**（`SatelliteTileMap.swift`）：纯原生 TileMap，按 Web Mercator 拉取公开 HTTPS `Esri World Imagery` 瓦片（`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}`，`URLSession` + `NSCache` 内存缓存），支持拖动平移、双指捏合缩放、`＋` / `－` / `全览` 按钮；叠加近似演示坐标站点、站点间直线示意与实时列车标记，显式保留 Esri 署名 `Tiles © Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community`；ATS 默认允许 HTTPS，无需定位权限。
@@ -65,7 +77,7 @@
 
 ### 设置 / 关于面板
 
-- 外观（跟随系统 / 深色 / 浅色）、启动动画（550W 片头）开关、版本、Bundle ID、最低系统；自动刷新 45 秒 / 失败重试 12 秒 / 每页 14 条 · 20 秒翻页；当前服务器 `http://39.106.52.177:4310`；全国车站目录来源与数量；ATS 说明；`01 车站语音播报` 推算规则与云端音频说明；免责声明。
+- 外观（跟随系统 / 深色 / 浅色）、启动动画（550W 片头）开关、版本、Bundle ID、最低系统；自动刷新 45 秒 / 失败重试 12 秒 / 每页 14 条 · 20 秒翻页；当前服务器 `http://39.106.52.177:4310`；全国车站目录来源与数量；ATS 说明；`01 车站语音播报` 推算规则与云端音频说明；`03 运行时刻 · 全国铁路运行图` 数据来源 / 交互 / 虚拟时钟说明；免责声明。
 
 ### 不包含
 
@@ -142,11 +154,14 @@ StationScreen-App/
 │   ├── VoiceViews.swift              # 车站语音播报：顶部卡片与「{车次} 次播报试听」Sheet
 │   ├── ShowBoardView.swift           # 02 车站大屏（自适应并排 / 分段）
 │   ├── StationPickerView.swift       # 全国车站搜索选择器
-│   ├── DemoData.swift                # 03 / 04 本地演示时刻表（routes / stations / layout / trains，对照 data.js）
+│   ├── DemoData.swift                # 03 离线回退 / 04 本地演示时刻表（routes / stations / layout / trains，对照 data.js）
 │   ├── DemoEngine.swift              # 虚拟时钟、routeStatus / trainPositionInfo / diagramTimes、Web Mercator 瓦片数学
-│   ├── DemoBoardStores.swift         # 03 / 04 各自独立的存档与虚拟时钟（UserDefaults）
+│   ├── DemoBoardStores.swift         # 03 离线回退 / 04 各自独立的存档与虚拟时钟（UserDefaults）
 │   ├── DemoControls.swift            # 虚拟时钟条、车站切换、分段控件、状态胶囊、图例等
-│   ├── TimetableView.swift           # 03 运行时刻（Canvas 时间—空间运行图 + 详情卡）
+│   ├── RailDataModels.swift          # 03 全国铁路运行图：模型 / ES Module 解析 / 坐标系 / 状态机 / 时刻标签
+│   ├── RailDataRepository.swift      # 03 全国运行图：URLSession 拉取 /site/rail_data.js、Caches 缓存、RailTimetableStore
+│   ├── TimetableView.swift           # 03 运行时刻（全国运行图 Canvas + 手势 + 线路选择 Sheet + 已选列车详情卡）
+│   ├── DemoTimetableFallback.swift   # 03 离线回退：原 v1.0.4/v1.0.5 本地演示运行图（DemoData / DemoEngine）
 │   ├── PositionView.swift            # 04 列车位置（线路示意 Canvas + 详情卡 / 列表）
 │   ├── SatelliteTileMap.swift        # 04 卫星底图（原生 Esri 瓦片 + 叠加层 + 署名）
 │   └── SettingsView.swift            # 设置 / 关于面板
@@ -179,7 +194,7 @@ xcodebuild -project StationScreen.xcodeproj -scheme StationScreen \
 | --- | --- |
 | Bundle ID | `com.andy.stationscreenapp` |
 | 显示名称 | 车站信息屏 |
-| 版本 | 1.0.5 (6) |
+| 版本 | 1.0.6 (7) |
 | 最低 iOS | 17.0 |
 | 设备 | iPhone + iPad（iPhone 支持竖屏与横屏） |
 | ATS | `NSAppTransportSecurity → NSExceptionDomains → 39.106.52.177 → NSExceptionAllowsInsecureHTTPLoads = true`（仅该 IP） |
