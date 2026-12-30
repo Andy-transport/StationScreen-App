@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 import AVFoundation
 
 /// 车站语音播报服务：调用云端 `POST /api/announcements/synthesize` 合成 WAV，
