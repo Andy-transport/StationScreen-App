@@ -76,8 +76,8 @@ struct RailDomain: Equatable {
             mn = 0
             mx = 1440
         }
-        let start = max(0, floor((mn - 20) / 60) * 60)
-        let end = max(start + 180, ceil((mx + 20) / 60) * 60)
+        let start = Swift.max(0, floor((mn - 20) / 60) * 60)
+        let end = Swift.max(start + 180, ceil((mx + 20) / 60) * 60)
         return RailDomain(min: mn, max: mx, start: start, end: end)
     }
 }
