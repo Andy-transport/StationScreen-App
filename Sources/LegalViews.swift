@@ -9,7 +9,7 @@ struct PrivacyPolicyView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Theme.background.ignoresSafeArea()
+                AppBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         header
@@ -153,7 +153,7 @@ struct LegalNoticeView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Theme.background.ignoresSafeArea()
+                AppBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         header

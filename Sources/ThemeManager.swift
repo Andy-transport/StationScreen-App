@@ -211,7 +211,7 @@ final class ThemeManager: ObservableObject {
 
     private init() {
         let defaults = UserDefaults.standard
-        var initialChoice: ThemeChoice = .system
+        var initialChoice: ThemeChoice = .newyear
         if let raw = defaults.string(forKey: ThemeManager.storageKey), let parsed = ThemeChoice(rawValue: raw) {
             initialChoice = parsed
         } else if let legacy = defaults.string(forKey: ThemeManager.legacyAppearanceKey) {
@@ -322,16 +322,16 @@ final class ThemeManager: ObservableObject {
         if choice == .newyear {
             return ThemePalette(
                 choice: choice, isDark: true, isFestive: true,
-                background: Color(hex: 0x2E0A10),
-                panel: Color(hex: 0x471018),
-                panelRaised: Color(hex: 0x57141E),
-                border: Color(hex: 0xFFD36A, alpha: 0.26),
-                borderStrong: Color(hex: 0xFFD36A, alpha: 0.55),
-                gold: Color(hex: 0xFFD36A),
-                goldSoft: Color(hex: 0xFFE7A8),
-                textPrimary: Color(hex: 0xFFF3E0),
-                textSecondary: Color(hex: 0xF0C6AE),
-                textMuted: Color(hex: 0xC79A84),
+                background: Color(hex: 0x7E0E1C),
+                panel: Color(hex: 0x8E1424),
+                panelRaised: Color(hex: 0xA31B2D),
+                border: Color(hex: 0xE8C476, alpha: 0.38),
+                borderStrong: Color(hex: 0xE8C476, alpha: 0.72),
+                gold: Color(hex: 0xE8C476),
+                goldSoft: Color(hex: 0xF5D99A),
+                textPrimary: Color(hex: 0xFFF6E8),
+                textSecondary: Color(hex: 0xF3D9B8),
+                textMuted: Color(hex: 0xD9AE8E),
                 green: Color(hex: 0x7FD69A),
                 blue: Color(hex: 0x8FC7FF),
                 cyan: Color(hex: 0x8FE3E3),
@@ -342,7 +342,7 @@ final class ThemeManager: ObservableObject {
                 toneIce: Color(hex: 0x8FE3E3),
                 orange: Color(hex: 0xFFB05C),
                 shadow: Color.clear,
-                bannerText: "新年快乐 · 2027 元旦安康 · 万事顺遂"
+                bannerText: "2027 · 新年快乐  一路平安 · 万事顺遂"
             )
         }
 

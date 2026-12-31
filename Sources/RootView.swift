@@ -40,11 +40,8 @@ struct RootView: View {
                 }
             }
             .tint(Theme.goldSoft)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if let banner = theme.palette.bannerText, theme.bannerEnabled {
-                    NewYearBanner(text: banner)
-                }
-            }
+            .toolbarBackground(Theme.background.opacity(0.94), for: .tabBar)
+            .toolbarBackground(.visible, for: .tabBar)
             .onReceive(ticker) { date in
                 store.tick(date)
                 alerts.tick(date)
@@ -135,34 +132,41 @@ struct NewYearBanner: View {
     let text: String
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
+            ornament
             Image(systemName: "sparkles")
-                .font(.appSystem(size: 10, weight: .semibold))
+                .font(.appSystem(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.gold)
             Text(text)
-                .font(.appSystem(size: 11, weight: .semibold))
-                .tracking(1.4)
+                .font(.appSystem(size: 14, weight: .semibold))
+                .tracking(1.2)
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
-            Image(systemName: "sparkles")
-                .font(.appSystem(size: 10, weight: .semibold))
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(Color(hex: 0xFFF3D0))
+            ornament
         }
-        .foregroundStyle(Color(hex: 0xFFF3D0))
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 5)
-        .padding(.horizontal, 10)
+        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
         .background(
-            LinearGradient(
-                colors: [Color(hex: 0xB91C1C), Color(hex: 0xD4A017), Color(hex: 0xB91C1C)],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(LinearGradient(colors: [Color(hex: 0xB5222E).opacity(0.85), Color(hex: 0x8E1424).opacity(0.9)], startPoint: .leading, endPoint: .trailing))
         )
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(Color(hex: 0xFFD36A).opacity(0.65))
-                .frame(height: 1)
-        }
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Theme.gold.opacity(0.65), lineWidth: 1)
+        )
         .accessibilityLabel("新年祝福：\(text)")
+    }
+
+    private var ornament: some View {
+        HStack(spacing: 5) {
+            ForEach(0..<3, id: \.self) { _ in
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(Theme.gold.opacity(0.55))
+                    .frame(width: 3, height: 9)
+            }
+        }
     }
 }
 
@@ -180,6 +184,8 @@ struct TabScaffold<Content: View>: View {
         self.content = content
     }
 
+    @EnvironmentObject private var theme: ThemeManager
+
     private var scrollBody: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -187,6 +193,13 @@ struct TabScaffold<Content: View>: View {
                 Rectangle()
                     .fill(Theme.border)
                     .frame(height: 1)
+                if let banner = theme.palette.bannerText, theme.bannerEnabled {
+                    NewYearBanner(text: banner)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 12)
+                        .frame(maxWidth: Theme.contentMaxWidth)
+                        .frame(maxWidth: .infinity)
+                }
                 content()
             }
         }
@@ -194,7 +207,7 @@ struct TabScaffold<Content: View>: View {
 
     var body: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            AppBackground()
             if showsStationSwitch {
                 scrollBody
                     .refreshable {
@@ -218,6 +231,30 @@ struct AppTopBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: "tram.fill")
+                    .font(.appSystem(size: 17, weight: .semibold))
+                    .foregroundStyle(Theme.gold)
+                    .frame(width: 36, height: 36)
+                    .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Theme.gold.opacity(0.65), lineWidth: 1))
+                Text("知轨")
+                    .font(.appSystem(size: 21, weight: .bold))
+                    .foregroundStyle(Theme.textPrimary)
+                Spacer()
+                if mode != .settings {
+                    Button {
+                        store.showSettings = true
+                    } label: {
+                        Image(systemName: "gearshape")
+                            .font(.appSystem(size: 16, weight: .semibold))
+                            .foregroundStyle(Theme.goldSoft)
+                            .frame(width: 40, height: 40)
+                            .overlay(Circle().stroke(Theme.gold.opacity(0.55), lineWidth: 1))
+                            .contentShape(Circle())
+                    }
+                    .accessibilityLabel("设置与关于")
+                }
+            }
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(mode.eyebrow)
@@ -244,19 +281,6 @@ struct AppTopBar: View {
                     Text("北京时间 · 真实走时")
                         .font(.appSystem(size: 9))
                         .foregroundStyle(Theme.textMuted)
-                }
-                if mode != .settings {
-                    Button {
-                        store.showSettings = true
-                    } label: {
-                        Image(systemName: "gearshape")
-                            .font(.appSystem(size: 15, weight: .semibold))
-                            .foregroundStyle(Theme.goldSoft)
-                            .frame(width: 38, height: 38)
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(LiquidGlassButtonStyle(shape: Circle(), tone: .neutral))
-                    .accessibilityLabel("设置与关于")
                 }
             }
 

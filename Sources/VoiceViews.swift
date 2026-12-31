@@ -204,7 +204,7 @@ struct VoiceTrialSheet: View {
             .frame(maxWidth: 660)
             .frame(maxWidth: .infinity)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(AppBackground())
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
     }

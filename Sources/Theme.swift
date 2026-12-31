@@ -29,6 +29,7 @@ enum Theme {
     static var shadow: Color { ThemeManager.shared.palette.shadow }
     static var bannerText: String? { ThemeManager.shared.palette.bannerText }
     static var isDark: Bool { ThemeManager.shared.palette.isDark }
+    static var isFestive: Bool { ThemeManager.shared.palette.isFestive }
     static let corner: CGFloat = 14
     static let contentMaxWidth: CGFloat = 1100
 }
@@ -76,12 +77,39 @@ struct Panel<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
-                    .fill(Theme.panel)
+                    .fill(
+                        Theme.isFestive
+                            ? AnyShapeStyle(LinearGradient(colors: [Theme.panelRaised.opacity(0.72), Theme.panel.opacity(0.92)], startPoint: .top, endPoint: .bottom))
+                            : AnyShapeStyle(Theme.panel)
+                    )
                     .shadow(color: Theme.shadow, radius: 5, x: 0, y: 2)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
                     .stroke(Theme.border, lineWidth: 1)
             )
+    }
+}
+
+/// 全局背景：新年红金主题为深红渐变 + 顶部金色微光（对齐网页版），其余主题为纯色底。
+struct AppBackground: View {
+    var body: some View {
+        ZStack {
+            Theme.background
+            if Theme.isFestive {
+                LinearGradient(
+                    colors: [Color(hex: 0xA31626), Color(hex: 0x7E0E1C), Color(hex: 0x5E0A16)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                RadialGradient(
+                    colors: [Color(hex: 0xE8C476).opacity(0.16), Color.clear],
+                    center: .top,
+                    startRadius: 0,
+                    endRadius: 420
+                )
+            }
+        }
+        .ignoresSafeArea()
     }
 }

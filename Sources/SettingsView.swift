@@ -60,7 +60,7 @@ struct SettingsView: View {
 
     var body: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            AppBackground()
             VStack(spacing: 0) {
                 AppTopBar(showsStationSwitch: false, modeOverride: .settings)
                 Rectangle()
@@ -80,7 +80,7 @@ struct SettingsView: View {
                     }
                 }
                 .scrollContentBackground(.hidden)
-                .background(Theme.background)
+                .background(Color.clear)
             }
         }
         .onAppear { reloadSummaries() }

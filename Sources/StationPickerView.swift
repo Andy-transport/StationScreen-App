@@ -14,7 +14,7 @@ struct StationPickerView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Theme.background.ignoresSafeArea()
+                AppBackground()
                 VStack(spacing: 0) {
                     searchArea
                     if trimmedQuery.isEmpty {

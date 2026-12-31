@@ -962,7 +962,7 @@ struct RailLinePickerSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Theme.background.ignoresSafeArea()
+                AppBackground()
                 VStack(spacing: 10) {
                     filterBar
                     searchBar
