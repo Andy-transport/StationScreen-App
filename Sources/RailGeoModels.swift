@@ -791,7 +791,7 @@ enum AlertGeoScene {
                 rank: rank, segment: segment
             )
         }
-        let circle = AlertsGeo.circlePoints(lat: origin.lat, lon: origin.lon, radiusKm: warnKm, steps: 72)
+        let circle = AlertsGeo.circlePoints(lat: origin.lat, lon: origin.lon, radiusKm: warnKm, steps: 64)
         var bounds: [GeoPoint] = [origin]
         for m in markers {
             bounds.append(GeoPoint(lat: m.lat, lon: m.lon))
