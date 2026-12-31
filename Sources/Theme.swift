@@ -79,7 +79,7 @@ struct Panel<Content: View>: View {
                 RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
                     .fill(
                         Theme.isFestive
-                            ? AnyShapeStyle(LinearGradient(colors: [Theme.panelRaised.opacity(0.72), Theme.panel.opacity(0.92)], startPoint: .top, endPoint: .bottom))
+                            ? AnyShapeStyle(LinearGradient(colors: [Theme.panelRaised.opacity(0.58), Theme.panel.opacity(0.78)], startPoint: .top, endPoint: .bottom))
                             : AnyShapeStyle(Theme.panel)
                     )
                     .shadow(color: Theme.shadow, radius: 5, x: 0, y: 2)
@@ -98,7 +98,7 @@ struct AppBackground: View {
             Theme.background
             if Theme.isFestive {
                 LinearGradient(
-                    colors: [Color(hex: 0xA31626), Color(hex: 0x7E0E1C), Color(hex: 0x5E0A16)],
+                    colors: [Color(hex: 0x9A1424), Color(hex: 0x8E1220), Color(hex: 0x6E0B18)],
                     startPoint: .top,
                     endPoint: .bottom
                 )

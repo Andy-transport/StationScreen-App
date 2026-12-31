@@ -6,8 +6,8 @@ import Combine
 // 离线优先用缓存；首次离线且无缓存时回退到 DemoData / DemoEngine 的本地演示推演（DemoTimetableFallbackView）。
 
 enum RailPalette {
-    static let surface = Color(hex: 0x05090E)
-    static let plotBg = Color(hex: 0x080E17)
+    static var surface: Color { Theme.isFestive ? Color(hex: 0x6E0B18) : Color(hex: 0x05090E) }
+    static var plotBg: Color { Theme.isFestive ? Color(hex: 0x7A0F1E) : Color(hex: 0x080E17) }
     static let grid = Color(red: 140 / 255.0, green: 168 / 255.0, blue: 205 / 255.0).opacity(0.17)
     static let line = Color(hex: 0x5B8FE0)
     static let lineHi = Color(hex: 0x8FC0FF)
@@ -97,6 +97,7 @@ struct TimetableView: View {
                     }
                 }
             }
+            .presentationBackground { AppBackground() }
         }
         .overlay(alignment: .top) {
             if let message = toastMessage {

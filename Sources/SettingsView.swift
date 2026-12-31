@@ -68,10 +68,20 @@ struct SettingsView: View {
                     .frame(height: 1)
                 Form {
                     themeSection
+                        .listRowBackground(Theme.panel.opacity(0.55))
+                        .listRowSeparatorTint(Theme.border)
                     preferenceSection
+                        .listRowBackground(Theme.panel.opacity(0.55))
+                        .listRowSeparatorTint(Theme.border)
                     cacheSection
+                        .listRowBackground(Theme.panel.opacity(0.55))
+                        .listRowSeparatorTint(Theme.border)
                     resetSection
+                        .listRowBackground(Theme.panel.opacity(0.55))
+                        .listRowSeparatorTint(Theme.border)
                     aboutSection
+                        .listRowBackground(Theme.panel.opacity(0.55))
+                        .listRowSeparatorTint(Theme.border)
                     Section {
                         Color.clear
                             .frame(height: 84)
@@ -86,9 +96,11 @@ struct SettingsView: View {
         .onAppear { reloadSummaries() }
         .sheet(isPresented: $showPrivacy) {
             PrivacyPolicyView()
+                .presentationBackground { AppBackground() }
         }
         .sheet(isPresented: $showLegal) {
             LegalNoticeView()
+                .presentationBackground { AppBackground() }
         }
         .onChange(of: alerts.preparedVersion) { _, _ in reloadSummaries() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
@@ -200,7 +212,7 @@ struct SettingsView: View {
         } header: {
             sectionHeader("外观与配色")
         } footer: {
-            Text("「跟随系统」按系统的浅色 / 深色偏好切换（默认）；「浅色」「深色」固定明暗，「彩色」是随站色相的高饱和柔和浅色底，这些都随当前车站取站色（北京丰台 = 丰台金黄，哈尔滨 = 冰城青蓝，其余车站按城市固定取铁路蓝 / 夜间暗红 / 京张绿）。「新年红金」是独立节庆主题：全 App 切换为喜庆红金，顶部可显示新年祝福条，不随站色变化。「随站（旧）」与旧五套「丰台金黄 / 冰城青蓝 / 铁路蓝 / 夜间暗红 / 京张绿」保留原深色站色底。所有主题只是界面配色，不改动车次数据；选择实时生效并保存在本机（stationscreen.theme）。")
+            Text("「新年红金」为默认满屏深红；「跟随系统」按系统的浅色 / 深色偏好切换；「浅色」「深色」固定明暗，「彩色」是随站色相的高饱和柔和浅色底，这些都随当前车站取站色（北京丰台 = 丰台金黄，哈尔滨 = 冰城青蓝，其余车站按城市固定取铁路蓝 / 夜间暗红 / 京张绿）。「新年红金」是独立节庆主题：全 App 切换为喜庆红金，顶部可显示新年祝福条，不随站色变化。「随站（旧）」与旧五套「丰台金黄 / 冰城青蓝 / 铁路蓝 / 夜间暗红 / 京张绿」保留原深色站色底。所有主题只是界面配色，不改动车次数据；选择实时生效并保存在本机（stationscreen.theme）。")
                 .font(.appSystem(size: 11))
                 .foregroundStyle(Theme.textMuted)
         }

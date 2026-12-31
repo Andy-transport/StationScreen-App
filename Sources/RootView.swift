@@ -28,6 +28,7 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
+            AppBackground()
             // 系统原生底栏：5 个标签（信息 / 大屏 / 时刻 / 位置 / 预警），
             // 设置不在底栏，改走各页顶部栏右上角齿轮。选中色沿用原底栏金色。
             TabView(selection: tabSelection) {
@@ -40,7 +41,7 @@ struct RootView: View {
                 }
             }
             .tint(Theme.goldSoft)
-            .toolbarBackground(Theme.background.opacity(0.94), for: .tabBar)
+            .toolbarBackground(Theme.isFestive ? Color(hex: 0x6E0B18).opacity(0.97) : Theme.background.opacity(0.94), for: .tabBar)
             .toolbarBackground(.visible, for: .tabBar)
             .onReceive(ticker) { date in
                 store.tick(date)
@@ -77,6 +78,7 @@ struct RootView: View {
             .sheet(isPresented: $store.showPicker) {
                 StationPickerView()
                     .environmentObject(store)
+                    .presentationBackground { AppBackground() }
             }
             // 设置：顶部栏右上角齿轮打开，仍是原设置页面。
             .sheet(isPresented: $store.showSettings) {
@@ -85,6 +87,7 @@ struct RootView: View {
                     .environmentObject(voice)
                     .environmentObject(alerts)
                     .environmentObject(theme)
+                    .presentationBackground { AppBackground() }
             }
             // 片头播放期间主界面仍在后台加载数据（store.start() / 定时器照常运行），但暂不响应点击。
             .allowsHitTesting(!splashActive)

@@ -194,6 +194,8 @@ final class ThemeManager: ObservableObject {
     static let reduceMotionKey = "stationscreen.reduceMotion"
     static let bannerKey = "stationscreen.newyearBanner"
     static let legacyAppearanceKey = "stationscreen.appearance"
+    /// 1.0.7 (11)：升级后一次性强制切到新年红金（满屏深红对齐网页版），之后用户仍可在设置里切换。
+    static let forcedNewyearKey = "stationscreen.theme.forcedNewyear.v11"
 
     @Published private(set) var choice: ThemeChoice
     @Published private(set) var palette: ThemePalette
@@ -212,7 +214,15 @@ final class ThemeManager: ObservableObject {
     private init() {
         let defaults = UserDefaults.standard
         var initialChoice: ThemeChoice = .newyear
-        if let raw = defaults.string(forKey: ThemeManager.storageKey), let parsed = ThemeChoice(rawValue: raw) {
+        let forceNewyear = !defaults.bool(forKey: ThemeManager.forcedNewyearKey)
+        if forceNewyear {
+            // 存量用户此前保存的主题（跟随系统/浅色/深色等）会盖掉红金默认，导致打开不是满屏深红；
+            // 本次升级一次性强制红金并写回，标记后不再覆盖用户后续选择。
+            initialChoice = .newyear
+            defaults.set(ThemeChoice.newyear.rawValue, forKey: ThemeManager.storageKey)
+            defaults.set(true, forKey: ThemeManager.forcedNewyearKey)
+            defaults.set(true, forKey: ThemeManager.bannerKey)
+        } else if let raw = defaults.string(forKey: ThemeManager.storageKey), let parsed = ThemeChoice(rawValue: raw) {
             initialChoice = parsed
         } else if let legacy = defaults.string(forKey: ThemeManager.legacyAppearanceKey) {
             // 旧版本只有 跟随系统 / 深色 / 浅色 三档，迁移到新主题。
@@ -322,9 +332,9 @@ final class ThemeManager: ObservableObject {
         if choice == .newyear {
             return ThemePalette(
                 choice: choice, isDark: true, isFestive: true,
-                background: Color(hex: 0x7E0E1C),
-                panel: Color(hex: 0x8E1424),
-                panelRaised: Color(hex: 0xA31B2D),
+                background: Color(hex: 0x8E1220),
+                panel: Color(hex: 0x96182A),
+                panelRaised: Color(hex: 0xA81E30),
                 border: Color(hex: 0xE8C476, alpha: 0.38),
                 borderStrong: Color(hex: 0xE8C476, alpha: 0.72),
                 gold: Color(hex: 0xE8C476),

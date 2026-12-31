@@ -62,6 +62,7 @@ struct StationInfoView: View {
             VoiceTrialSheet(target: target)
                 .environmentObject(store)
                 .environmentObject(voice)
+                .presentationBackground { AppBackground() }
         }
     }
 
