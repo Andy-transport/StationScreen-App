@@ -78,6 +78,10 @@ struct TimetableView: View {
         .onAppear {
             model.activate()
         }
+        .onReceive(NotificationCenter.default.publisher(for: .resetTimetable)) { _ in
+            model.resetToDefaults()
+            showToast("已重置 03 运行时刻的本地偏好")
+        }
         .sheet(isPresented: $showLinePicker) {
             RailLinePickerSheet(
                 lines: model.dataset?.lines ?? [],
@@ -97,7 +101,7 @@ struct TimetableView: View {
         .overlay(alignment: .top) {
             if let message = toastMessage {
                 Text(message)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.appSystem(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.goldSoft)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
@@ -130,7 +134,7 @@ struct TimetableView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("运行图 · \(model.currentLine?.name ?? model.lineName)")
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.appSystem(size: 17, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -145,7 +149,7 @@ struct TimetableView: View {
                                 .tint(Theme.goldSoft)
                         }
                         Text(model.isRefreshing ? "刷新中…" : "刷新数据")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.appSystem(size: 12, weight: .semibold))
                             .foregroundStyle(Theme.goldSoft)
                     }
                     .padding(.horizontal, 11)
@@ -158,13 +162,13 @@ struct TimetableView: View {
             }
             if let line = model.currentLine {
                 Text(metaText(for: line))
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.appSystem(size: 11, weight: .medium))
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let err = model.lastError, model.dataset != nil {
                 Text("刷新失败：\(err) · 正在使用\(model.loadedFromCache ? "本地缓存" : "上次载入的数据")")
-                    .font(.system(size: 11))
+                    .font(.appSystem(size: 11))
                     .foregroundStyle(Theme.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -180,7 +184,7 @@ struct TimetableView: View {
     private var toolbarSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("拖动平移 · 双指缩放 · 点击运行线或圆点在下方查看停站")
-                .font(.system(size: 10))
+                .font(.appSystem(size: 10))
                 .foregroundStyle(Theme.textMuted)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -197,7 +201,7 @@ struct TimetableView: View {
                         model.zoomOut()
                     }
                     Text("\(Int((model.zoom * 100).rounded()))%")
-                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .font(.appSystem(size: 12, weight: .semibold, design: .monospaced))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textSecondary)
                         .padding(.horizontal, 4)
@@ -213,7 +217,7 @@ struct TimetableView: View {
     private func toolbarButton(_ title: String, active: Bool, a11y: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.appSystem(size: 12, weight: .semibold))
                 .foregroundStyle(active ? Theme.goldSoft : Theme.textSecondary)
                 .padding(.horizontal, 11)
                 .padding(.vertical, 7)
@@ -341,11 +345,11 @@ struct TimetableView: View {
                 ProgressView()
                     .tint(Theme.gold)
                 Text("正在加载运行图…")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.appSystem(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
             }
             Text("首次进入时载入离线线路包（约 3.4 MB），之后按线路切换。")
-                .font(.system(size: 12))
+                .font(.appSystem(size: 12))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -356,21 +360,21 @@ struct TimetableView: View {
     private func errorView(_ message: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("运行图数据加载失败")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.appSystem(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.red)
             Text(message)
-                .font(.system(size: 12))
+                .font(.appSystem(size: 12))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text("离线包 site/rail_data.js 未能载入；不影响其它板块。")
-                .font(.system(size: 12))
+                .font(.appSystem(size: 12))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 model.refresh()
             } label: {
                 Text(model.isRefreshing ? "正在重试…" : "重试加载")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.appSystem(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.goldSoft)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
@@ -386,17 +390,17 @@ struct TimetableView: View {
     private func emptyLineView(_ line: RailLine) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("该线路在离线包中无可绘站序 / 不足 2 站")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.appSystem(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
             Text("「\(line.name)」有 \(line.stationCount) 个有序停站、\(line.refCount) 个车次引用、\(line.trainCount) 趟可绘列车；没有足够的站序和车次，不能画出运行线。")
-                .font(.system(size: 12))
+                .font(.appSystem(size: 12))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 showLinePicker = true
             } label: {
                 Text("换一条线路")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.appSystem(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.goldSoft)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
@@ -445,7 +449,7 @@ struct TimetableView: View {
                 .padding(.vertical, 1)
             }
             Text("共 \(line.displayTrains.count) 个车次 · 原表 \(line.trainCount) 条运行线（末尾字母是内部时刻变体，已合并显示）· 点击运行线或圆点查看停站")
-                .font(.system(size: 10))
+                .font(.appSystem(size: 10))
                 .foregroundStyle(Theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -455,7 +459,7 @@ struct TimetableView: View {
         HStack(spacing: 5) {
             symbol()
             Text(title)
-                .font(.system(size: 10))
+                .font(.appSystem(size: 10))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize()
         }
@@ -479,11 +483,11 @@ struct TimetableView: View {
             Panel(padding: 14) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("SELECTED SERVICE · 已选列车")
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .font(.appSystem(size: 10, weight: .semibold, design: .monospaced))
                         .tracking(1.0)
                         .foregroundStyle(Theme.gold)
                     Text(line.isDrawable ? "点击运行图中的一条线或一个在途圆点，这里会显示它的到开时刻与停站。" : "这条线路在离线包中没有可绘车次。换一条线路后，可点击运行线查看停站。")
-                        .font(.system(size: 12))
+                        .font(.appSystem(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -497,16 +501,16 @@ struct TimetableView: View {
         VStack(alignment: .leading, spacing: 6) {
             if let meta = model.dataset?.meta {
                 Text(sourceLine(meta))
-                    .font(.system(size: 10))
+                    .font(.appSystem(size: 10))
                     .foregroundStyle(Theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(footnoteText)
-                .font(.system(size: 11))
+                .font(.appSystem(size: 11))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text("站序与时刻来自路路通离线包（非官方、非实时），不含正晚点、余票、检票口，不构成出行依据。本站时钟是虚拟推演，不关联大屏或位置板块。")
-                .font(.system(size: 11))
+                .font(.appSystem(size: 11))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -536,10 +540,10 @@ struct TimetableView: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("本地演示推演 · 离线回退")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.appSystem(size: 14, weight: .bold))
                     .foregroundStyle(Theme.gold)
                 Text("全国运行图离线包（site/rail_data.js）暂时无法载入，先显示内置的本地演示时刻表（DemoData / DemoEngine），不是真实车次；联网后点上方「刷新数据」或「重试加载」即可切换为全国运行图。")
-                    .font(.system(size: 11))
+                    .font(.appSystem(size: 11))
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -568,17 +572,17 @@ struct RailDetailCard: View {
         Panel(padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("SELECTED SERVICE · 已选列车")
-                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                    .font(.appSystem(size: 10, weight: .semibold, design: .monospaced))
                     .tracking(1.0)
                     .foregroundStyle(Theme.gold)
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(train.code)
-                            .font(.system(size: 28, weight: .bold, design: .monospaced))
+                            .font(.appSystem(size: 28, weight: .bold, design: .monospaced))
                             .foregroundStyle(Theme.gold)
                         Text("\(typeLabel) · \(dir) · \(line.name)")
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.appSystem(size: 12, weight: .medium))
                             .foregroundStyle(Theme.textSecondary)
                             .lineLimit(2)
                             .minimumScaleFactor(0.8)
@@ -586,20 +590,20 @@ struct RailDetailCard: View {
                     }
                     if train.rawNo != train.code {
                         Text("原表车次名 \(train.rawNo)（内部时刻变体后缀已合并显示）")
-                            .font(.system(size: 10))
+                            .font(.appSystem(size: 10))
                             .foregroundStyle(Theme.textMuted)
                     }
                 }
 
                 HStack(alignment: .center, spacing: 6) {
                     Text(first?.station ?? "—")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.appSystem(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.appSystem(size: 11, weight: .bold))
                         .foregroundStyle(Theme.gold)
                     Text(last?.station ?? "—")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.appSystem(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Spacer(minLength: 4)
                     RailStatusPill(state: state)
@@ -607,7 +611,7 @@ struct RailDetailCard: View {
 
                 if delay > 0 {
                     Text("推演晚点 +\(delay) 分")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.appSystem(size: 11, weight: .semibold))
                         .foregroundStyle(Theme.orange)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -653,11 +657,11 @@ struct RailDetailCard: View {
                 .fill(Theme.gold.opacity(0.7))
                 .frame(width: 5, height: 5)
             Text(stop.station)
-                .font(.system(size: 12, weight: .regular))
+                .font(.appSystem(size: 12, weight: .regular))
                 .foregroundStyle(Theme.textPrimary)
             Spacer(minLength: 6)
             Text(label)
-                .font(.system(size: 11, weight: .medium, design: .monospaced))
+                .font(.appSystem(size: 11, weight: .medium, design: .monospaced))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textSecondary)
         }
@@ -670,7 +674,7 @@ struct RailStatusPill: View {
 
     var body: some View {
         Text(state.label)
-            .font(.system(size: 11, weight: .semibold))
+            .font(.appSystem(size: 11, weight: .semibold))
             .foregroundStyle(state.color)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
@@ -863,7 +867,7 @@ struct RailDiagramCanvas: View {
                     if !name.isEmpty {
                         let anchor: UnitPoint = i == 0 ? .topLeading : (i == n - 1 ? .topTrailing : .top)
                         let text = Text(name)
-                            .font(.system(size: stationFont, weight: .medium))
+                            .font(.appSystem(size: stationFont, weight: .medium))
                             .foregroundColor(RailPalette.label)
                         context.draw(text, at: CGPoint(x: x, y: plotBottom + 6), anchor: anchor)
                     }
@@ -883,7 +887,7 @@ struct RailDiagramCanvas: View {
             horizontal.addLine(to: CGPoint(x: padL + plotW, y: y))
             context.stroke(horizontal, with: .color(RailPalette.grid), style: StrokeStyle(lineWidth: 1, dash: [2, 5]))
             let text = Text(RailCalc.axisClock(t))
-                .font(.system(size: axisFont, weight: .regular, design: .monospaced))
+                .font(.appSystem(size: axisFont, weight: .regular, design: .monospaced))
                 .foregroundColor(RailPalette.label)
             context.draw(text, at: CGPoint(x: padL + plotW + CGFloat(g.narrow ? 5 : 8), y: y), anchor: .leading)
             t += step
@@ -976,7 +980,7 @@ struct RailLinePickerSheet: View {
                         dismiss()
                     } label: {
                         Text("关闭")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.appSystem(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.goldSoft)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
@@ -999,7 +1003,7 @@ struct RailLinePickerSheet: View {
                         filter = f
                     } label: {
                         Text("\(f.title) \(count(for: f))")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.appSystem(size: 12, weight: .semibold))
                             .foregroundStyle(active ? Theme.goldSoft : Theme.textSecondary)
                             .padding(.horizontal, 11)
                             .padding(.vertical, 7)
@@ -1016,10 +1020,10 @@ struct RailLinePickerSheet: View {
     private var searchBar: some View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.appSystem(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.textMuted)
             TextField("搜线名或站名，如 京沪 / 北京南", text: $query)
-                .font(.system(size: 13))
+                .font(.appSystem(size: 13))
                 .foregroundStyle(Theme.textPrimary)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled(true)
@@ -1028,7 +1032,7 @@ struct RailLinePickerSheet: View {
                     query = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 14))
+                        .font(.appSystem(size: 14))
                         .foregroundStyle(Theme.textMuted)
                 }
                 .buttonStyle(.plain)
@@ -1044,7 +1048,7 @@ struct RailLinePickerSheet: View {
     private var resultHeader: some View {
         HStack {
             Text(trimmedQuery.isEmpty ? "\(filter.title)线路 \(filteredLines.count) 条" : "搜索「\(trimmedQuery)」：命中 \(filteredLines.count) 条")
-                .font(.system(size: 11, weight: .medium))
+                .font(.appSystem(size: 11, weight: .medium))
                 .foregroundStyle(Theme.textSecondary)
             Spacer()
         }
@@ -1058,7 +1062,7 @@ struct RailLinePickerSheet: View {
             LazyVStack(spacing: 8) {
                 if results.isEmpty {
                     Text(trimmedQuery.isEmpty ? "该类别暂无线路。" : "没有找到名称或站名包含「\(trimmedQuery)」的线路。试试换一个关键字。")
-                        .font(.system(size: 12))
+                        .font(.appSystem(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 16)
@@ -1068,7 +1072,7 @@ struct RailLinePickerSheet: View {
                     }
                     if results.count > maxRows {
                         Text("仅显示前 \(maxRows) 条，请输入关键字缩小范围")
-                            .font(.system(size: 11))
+                            .font(.appSystem(size: 11))
                             .foregroundStyle(Theme.textMuted)
                             .padding(.vertical, 8)
                     }
@@ -1085,7 +1089,7 @@ struct RailLinePickerSheet: View {
         let mixed = lines.filter { $0.type == "mixed" }.count
         let drawable = lines.filter { $0.isDrawable }.count
         return Text("共 \(lines.count) 条线路：高速铁路 \(high) 条、普速铁路 \(normal) 条、普高共线 \(mixed) 条 · 其中 \(drawable) 条可绘")
-            .font(.system(size: 10))
+            .font(.appSystem(size: 10))
             .foregroundStyle(Theme.textMuted)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
@@ -1101,12 +1105,12 @@ struct RailLinePickerSheet: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 6) {
                     Text(line.name)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.appSystem(size: 14, weight: .semibold))
                         .foregroundStyle(active ? Theme.goldSoft : Theme.textPrimary)
                         .lineLimit(1)
                     if active {
                         Text("当前")
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.appSystem(size: 9, weight: .bold))
                             .foregroundStyle(Theme.gold)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 2)
@@ -1116,17 +1120,17 @@ struct RailLinePickerSheet: View {
                 }
                 HStack(spacing: 5) {
                     Text(typeLabel(line.type))
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.appSystem(size: 10, weight: .medium))
                         .foregroundStyle(Theme.textMuted)
                     Text("·")
-                        .font(.system(size: 10))
+                        .font(.appSystem(size: 10))
                         .foregroundStyle(Theme.textMuted)
                     Text("\(line.km) km · \(line.stationCount) 站")
-                        .font(.system(size: 11))
+                        .font(.appSystem(size: 11))
                         .foregroundStyle(Theme.textSecondary)
                     Spacer(minLength: 0)
                     Text(line.isDrawable ? "\(line.displayTrains.count) 列可绘" : "暂无可绘车次")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.appSystem(size: 11, weight: .medium))
                         .foregroundStyle(line.isDrawable ? Theme.gold : Theme.textMuted)
                 }
             }

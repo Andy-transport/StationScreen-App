@@ -314,6 +314,28 @@ final class PositionStore: ObservableObject {
 
     // MARK: 车站 / 线路 / 列车 / 底图动作（只改本板块副本）
 
+    /// 「设置 → 各板块独立重置」：恢复默认车站 / 线路 / 选中车次 / 晚点 / 底图 / 虚拟时钟。
+    func resetToDefaults() {
+        stationID = "fengtai"
+        routeID = "fg_highspeed"
+        selectedID = "D967"
+        delays = [:]
+        mapMode = "schematic"
+        clock = DemoClock.newClock()
+        now = Date()
+        scrollNonce += 1
+        let normalized = PositionStore.normalize(
+            PositionSaved(station: stationID, routeId: routeID, selected: selectedID, delays: delays, mapMode: mapMode, clock: clock)
+        )
+        stationID = normalized.station
+        routeID = normalized.routeId
+        selectedID = normalized.selected
+        delays = normalized.delays
+        mapMode = normalized.mapMode
+        clock = normalized.clock
+        persist()
+    }
+
     func setStation(_ id: String) {
         guard DemoData.stationIDs.contains(id) else { return }
         stationID = id

@@ -26,12 +26,12 @@ struct StationVoiceCard: View {
                 HStack(alignment: .top, spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("STATION VOICE")
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .font(.appSystem(size: 10, weight: .semibold, design: .monospaced))
                             .tracking(1.5)
                             .foregroundStyle(Theme.gold)
                         HStack(spacing: 7) {
                             Text("车站语音播报")
-                                .font(.system(size: 17, weight: .bold))
+                                .font(.appSystem(size: 17, weight: .bold))
                                 .foregroundStyle(Theme.textPrimary)
                             MicroBadge(text: "本地推算 · 非官方", color: Theme.gold)
                         }
@@ -42,9 +42,9 @@ struct StationVoiceCard: View {
                     } label: {
                         HStack(spacing: 5) {
                             Image(systemName: on ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(.appSystem(size: 11, weight: .semibold))
                             Text("自动播报：\(on ? "开" : "关")")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.appSystem(size: 12, weight: .semibold))
                         }
                         .foregroundStyle(on ? Theme.goldSoft : Theme.textSecondary)
                         .padding(.horizontal, 11)
@@ -62,27 +62,27 @@ struct StationVoiceCard: View {
                         .frame(width: 7, height: 7)
                         .padding(.top, 5)
                     Text(status)
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.appSystem(size: 12, weight: .medium))
                         .foregroundStyle(voice.failed ? Theme.red : Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Text(next)
-                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                    .font(.appSystem(size: 12, weight: .semibold, design: .monospaced))
                     .monospacedDigit()
                     .foregroundStyle(Theme.goldSoft)
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 8) {
                     Text("点车次试听")
-                        .font(.system(size: 11))
+                        .font(.appSystem(size: 11))
                         .foregroundStyle(Theme.textMuted)
                     Spacer(minLength: 4)
                     Button {
                         voice.stop()
                     } label: {
                         Text("停止播报")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.appSystem(size: 12, weight: .semibold))
                             .foregroundStyle(voice.busy ? Theme.goldSoft : Theme.textMuted)
                             .padding(.horizontal, 11)
                             .padding(.vertical, 6)
@@ -94,7 +94,7 @@ struct StationVoiceCard: View {
                 }
 
                 Text("检票 开点前 20 分 · 催促 10 分 · 停止检票 5 分 · 到站：终到按到点，过路车提前 10 分预告。音频由云端接口合成（需联网），非官方播音。")
-                    .font(.system(size: 10))
+                    .font(.appSystem(size: 10))
                     .foregroundStyle(Theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -125,27 +125,27 @@ struct VoiceTrialSheet: View {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("STATION ANNOUNCEMENT · 试听")
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .font(.appSystem(size: 10, weight: .semibold, design: .monospaced))
                         .tracking(1.5)
                         .foregroundStyle(Theme.gold)
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
                         Text(train.trainNo)
-                            .font(.system(size: 23, weight: .bold, design: .monospaced))
+                            .font(.appSystem(size: 23, weight: .bold, design: .monospaced))
                             .foregroundStyle(Theme.gold)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                         Text("次播报试听")
-                            .font(.system(size: 19, weight: .bold))
+                            .font(.appSystem(size: 19, weight: .bold))
                             .foregroundStyle(Theme.textPrimary)
                     }
                     Text(subtitle(train))
-                        .font(.system(size: 12))
+                        .font(.appSystem(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Text("以下为本地按计划时刻推算的播报内容与试听，非官方调度，也不代表实际检票或正晚点。试听不受自动播报开关限制。")
-                    .font(.system(size: 11))
+                    .font(.appSystem(size: 11))
                     .foregroundStyle(Theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -158,7 +158,7 @@ struct VoiceTrialSheet: View {
                 Panel {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(status)
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.appSystem(size: 12, weight: .medium))
                             .foregroundStyle(voice.failed ? Theme.red : Theme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 8) {
@@ -166,7 +166,7 @@ struct VoiceTrialSheet: View {
                                 voice.stop()
                             } label: {
                                 Text("停止播报")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.appSystem(size: 12, weight: .semibold))
                                     .foregroundStyle(voice.busy ? Theme.goldSoft : Theme.textMuted)
                                     .padding(.horizontal, 11)
                                     .padding(.vertical, 6)
@@ -182,7 +182,7 @@ struct VoiceTrialSheet: View {
                                 dismiss()
                             } label: {
                                 Text("关闭")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.appSystem(size: 12, weight: .semibold))
                                     .foregroundStyle(Theme.goldSoft)
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 6)
@@ -195,7 +195,7 @@ struct VoiceTrialSheet: View {
                 }
 
                 Text(sourceNote)
-                    .font(.system(size: 10))
+                    .font(.appSystem(size: 10))
                     .foregroundStyle(Theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 6)
@@ -216,16 +216,16 @@ struct VoiceTrialSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(choice.title)
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.appSystem(size: 15, weight: .semibold))
                             .foregroundStyle(enabled ? Theme.textPrimary : Theme.textMuted)
                         Text(choice.timingText)
-                            .font(.system(size: 11, weight: .medium, design: .monospaced))
+                            .font(.appSystem(size: 11, weight: .medium, design: .monospaced))
                             .monospacedDigit()
                             .foregroundStyle(enabled ? Theme.goldSoft : Theme.textMuted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Text(choice.desc)
-                        .font(.system(size: 11))
+                        .font(.appSystem(size: 11))
                         .foregroundStyle(Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -236,7 +236,7 @@ struct VoiceTrialSheet: View {
                     }
                 } label: {
                     Text("试听")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.appSystem(size: 12, weight: .semibold))
                         .foregroundStyle(enabled ? Theme.goldSoft : Theme.textMuted)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)

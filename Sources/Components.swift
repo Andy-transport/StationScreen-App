@@ -7,7 +7,7 @@ struct SealBox: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: size * 0.46, weight: .bold))
+            .font(.appSystem(size: size * 0.46, weight: .bold))
             .foregroundStyle(Theme.gold)
             .frame(width: size, height: size)
             .background(
@@ -28,7 +28,7 @@ struct MicroBadge: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 10, weight: .semibold))
+            .font(.appSystem(size: 10, weight: .semibold))
             .foregroundStyle(color)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -44,7 +44,7 @@ struct StatusPill: View {
 
     var body: some View {
         Text(status.label)
-            .font(.system(size: 11, weight: .semibold))
+            .font(.appSystem(size: 11, weight: .semibold))
             .foregroundStyle(status.color)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
@@ -60,7 +60,7 @@ struct BoardStatusPill: View {
 
     var body: some View {
         Text(status.label)
-            .font(.system(size: 11, weight: .semibold))
+            .font(.appSystem(size: 11, weight: .semibold))
             .foregroundStyle(status.color)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
@@ -76,7 +76,7 @@ struct TypeBadge: View {
 
     var body: some View {
         Text(text.isEmpty ? "—" : text)
-            .font(.system(size: 10, weight: .semibold))
+            .font(.appSystem(size: 10, weight: .semibold))
             .foregroundStyle(Theme.goldSoft)
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
@@ -104,7 +104,7 @@ struct ScopeTag: View {
 
     var body: some View {
         Text(style.label)
-            .font(.system(size: 9, weight: .semibold))
+            .font(.appSystem(size: 9, weight: .semibold))
             .foregroundStyle(style.color)
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
@@ -128,10 +128,10 @@ struct FilterChip: View {
             HStack(spacing: 4) {
                 if let icon {
                     Image(systemName: icon)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.appSystem(size: 11, weight: .semibold))
                 }
                 Text(title)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.appSystem(size: 12, weight: .semibold))
             }
             .foregroundStyle(selected ? Theme.goldSoft : Theme.textSecondary)
             .padding(.horizontal, 11)
@@ -151,15 +151,15 @@ struct LabeledTime: View {
     var body: some View {
         HStack(spacing: 3) {
             Text(title)
-                .font(.system(size: 10))
+                .font(.appSystem(size: 10))
                 .foregroundStyle(Theme.textMuted)
             Text(value)
-                .font(.system(size: 12, weight: .medium, design: .monospaced))
+                .font(.appSystem(size: 12, weight: .medium, design: .monospaced))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textSecondary)
             if nextDay {
                 Text("次日")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.appSystem(size: 9, weight: .semibold))
                     .foregroundStyle(Theme.gold)
             }
         }
@@ -179,14 +179,14 @@ struct InfoMessageCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     Image(systemName: isError ? "exclamationmark.triangle" : "hourglass")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.appSystem(size: 13, weight: .semibold))
                         .foregroundStyle(isError ? Theme.red : Theme.gold)
                     Text(title)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.appSystem(size: 14, weight: .semibold))
                         .foregroundStyle(isError ? Theme.red : Theme.textPrimary)
                 }
                 Text(detail)
-                    .font(.system(size: 12))
+                    .font(.appSystem(size: 12))
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let retry {
@@ -194,7 +194,7 @@ struct InfoMessageCard: View {
                         retry()
                     } label: {
                         Text("重新加载")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.appSystem(size: 12, weight: .semibold))
                             .foregroundStyle(Theme.goldSoft)
                             .padding(.horizontal, 11)
                             .padding(.vertical, 6)
@@ -222,13 +222,13 @@ struct SourceCard: View {
                         ProgressView()
                             .tint(Theme.gold)
                         Text("正在读取 12306 车站大屏的当天全部车次…")
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.appSystem(size: 13, weight: .medium))
                             .foregroundStyle(Theme.textPrimary)
                     }
                 } else if !slot.error.isEmpty {
                     HStack(spacing: 8) {
                         Text("数据来源")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.appSystem(size: 11, weight: .semibold))
                             .foregroundStyle(Theme.gold)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
@@ -237,19 +237,19 @@ struct SourceCard: View {
                                     .stroke(Theme.borderStrong, lineWidth: 1)
                             )
                         Text("12306 车站大屏（微信小程序接口）")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.appSystem(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(1)
                     }
                     Text("车次数据暂时不可用：\(slot.error)。将自动重试，也可点击「立即刷新」。")
-                        .font(.system(size: 12))
+                        .font(.appSystem(size: 12))
                         .foregroundStyle(Theme.red)
                         .fixedSize(horizontal: false, vertical: true)
                     refreshRow
                 } else {
                     HStack(spacing: 8) {
                         Text("数据来源")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.appSystem(size: 11, weight: .semibold))
                             .foregroundStyle(Theme.gold)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
@@ -258,12 +258,12 @@ struct SourceCard: View {
                                     .stroke(Theme.borderStrong, lineWidth: 1)
                             )
                         Text("12306 车站大屏（微信小程序接口）")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.appSystem(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                         Spacer(minLength: 4)
                     }
                     Text("等待加载…")
-                        .font(.system(size: 12))
+                        .font(.appSystem(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                 }
             }
@@ -274,7 +274,7 @@ struct SourceCard: View {
     private func loadedContent(_ payload: TrainsResponse) -> some View {
         HStack(spacing: 8) {
             Text("数据来源")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.appSystem(size: 11, weight: .semibold))
                 .foregroundStyle(Theme.gold)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
@@ -283,7 +283,7 @@ struct SourceCard: View {
                         .stroke(Theme.borderStrong, lineWidth: 1)
                 )
             Text(payload.source?.name ?? "12306 车站大屏（微信小程序接口）")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.appSystem(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
@@ -296,7 +296,7 @@ struct SourceCard: View {
         }
 
         Text("非官方授权 · 非官方实时数据")
-            .font(.system(size: 11))
+            .font(.appSystem(size: 11))
             .foregroundStyle(Theme.textSecondary)
 
         VStack(alignment: .leading, spacing: 4) {
@@ -314,7 +314,7 @@ struct SourceCard: View {
 
         if let warning = warningText(payload) {
             Text(warning)
-                .font(.system(size: 12, weight: .medium))
+                .font(.appSystem(size: 12, weight: .medium))
                 .foregroundStyle(Theme.red)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -323,7 +323,7 @@ struct SourceCard: View {
     private var refreshRow: some View {
         HStack(spacing: 10) {
             Text("下次刷新 \(store.nextRefreshText(for: slot)) · 约 45 秒自动刷新")
-                .font(.system(size: 11, design: .monospaced))
+                .font(.appSystem(size: 11, design: .monospaced))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textSecondary)
             Spacer(minLength: 4)
@@ -332,9 +332,9 @@ struct SourceCard: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.appSystem(size: 11, weight: .semibold))
                     Text("立即刷新")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.appSystem(size: 12, weight: .semibold))
                 }
                 .foregroundStyle(Theme.goldSoft)
                 .padding(.horizontal, 10)
@@ -348,10 +348,10 @@ struct SourceCard: View {
     private func metaItem(_ title: String, _ value: String) -> some View {
         HStack(spacing: 4) {
             Text(title)
-                .font(.system(size: 10))
+                .font(.appSystem(size: 10))
                 .foregroundStyle(Theme.textMuted)
             Text(value)
-                .font(.system(size: 11, weight: .medium, design: .monospaced))
+                .font(.appSystem(size: 11, weight: .medium, design: .monospaced))
                 .foregroundStyle(Theme.textSecondary)
         }
         .fixedSize(horizontal: false, vertical: true)

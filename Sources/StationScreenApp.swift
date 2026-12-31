@@ -4,15 +4,24 @@ import SwiftUI
 struct StationScreenApp: App {
     @StateObject private var store = AppStore()
     @StateObject private var voice = VoiceService()
-    @AppStorage(AppearanceMode.storageKey) private var appearanceRaw = AppearanceMode.system.rawValue
+    @StateObject private var alerts = AlertsStore()
+    @StateObject private var theme = ThemeManager.shared
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(store)
                 .environmentObject(voice)
-                // 默认跟随系统外观；可在「设置 → 外观」手动切换 跟随系统 / 深色 / 浅色。
-                .preferredColorScheme(AppearanceMode(rawValue: appearanceRaw)?.colorScheme)
+                .environmentObject(alerts)
+                .environmentObject(theme)
+                // 11 套主题配色：跟随系统 / 浅色 / 深色 / 彩色 / 新年红金 / 固定站色。
+                .preferredColorScheme(theme.preferredScheme)
+                // 「减少动效」开关：关闭非必要动画（不影响功能）。
+                .transaction { transaction in
+                    if theme.reduceMotion {
+                        transaction.disablesAnimations = true
+                    }
+                }
         }
     }
 }

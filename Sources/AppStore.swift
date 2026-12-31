@@ -3,11 +3,15 @@ import SwiftUI
 
 @MainActor
 final class AppStore: ObservableObject {
-    enum Mode: String {
+    enum Mode: String, CaseIterable, Identifiable {
         case info
         case board
         case timetable
         case position
+        case alerts
+        case settings
+
+        var id: String { rawValue }
 
         var eyebrow: String {
             switch self {
@@ -15,6 +19,8 @@ final class AppStore: ObservableObject {
             case .board: return "02 / SHOWBOARD"
             case .timetable: return "03 / TIMETABLE"
             case .position: return "04 / POSITION"
+            case .alerts: return "05 / ALERTS"
+            case .settings: return "CONFIGURATION / SETTINGS"
             }
         }
 
@@ -24,6 +30,8 @@ final class AppStore: ObservableObject {
             case .board: return "车站大屏"
             case .timetable: return "列车运行时刻"
             case .position: return "列车位置"
+            case .alerts: return "列车预警"
+            case .settings: return "设置与关于"
             }
         }
 
@@ -37,16 +45,22 @@ final class AppStore: ObservableObject {
                 return "全国铁路运行图：站序与时刻来自路路通离线包（非官方、非实时）；横轴沿底部为站序，右侧纵轴为时间（向下流动）。本站时钟是虚拟推演，不关联大屏或位置板块。"
             case .position:
                 return "线路示意或卫星底图：站点为近似演示坐标，列车位置为本地推演，非真实定位"
+            case .alerts:
+                return "全国离线时刻 × 站坐标：已知近似坐标来自 OSM，缺站坐标按线路站序估算补全（04 与 05 共用）；按当前北京时间估算在途列车位置，再与设备软件定位做 haversine 直线距离筛选。全部为估算，非实测、非实时、非官方、非保证；仅点击后定位一次或开启后台监测，坐标只存本机内存。"
+            case .settings:
+                return "11 套主题配色 · 界面字号与动效 · 广播与预警偏好 · 离线数据与缓存 · 关于与数据边界"
             }
         }
 
-        /// 底部标签栏标题（4 个原生 Tab：信息 / 大屏 / 时刻 / 位置）。
+        /// 底部标签栏标题（6 格紧凑底栏：信息 / 大屏 / 时刻 / 位置 / 预警 / 设置）。
         var tabTitle: String {
             switch self {
             case .info: return "信息"
             case .board: return "大屏"
             case .timetable: return "时刻"
             case .position: return "位置"
+            case .alerts: return "预警"
+            case .settings: return "设置"
             }
         }
 
@@ -57,6 +71,8 @@ final class AppStore: ObservableObject {
             case .board: return "rectangle.split.2x1"
             case .timetable: return "chart.xyaxis.line"
             case .position: return "location.north.line"
+            case .alerts: return "exclamationmark.triangle"
+            case .settings: return "gearshape"
             }
         }
     }
@@ -254,6 +270,20 @@ final class AppStore: ObservableObject {
             updated.error = error.localizedDescription
             slots[id] = updated
         }
+    }
+
+    /// 01 车站信息 · 独立重置（筛选、搜索、隐藏已发，回到北京丰台）。
+    func resetInfo() {
+        infoQuery = ""
+        infoScope = .all
+        infoHidePast = false
+        selectStation("fengtai", refresh: true)
+    }
+
+    /// 02 车站大屏 · 独立重置（方向回到上行，翻页锚点归零）。
+    func resetBoard() {
+        boardSide = .up
+        pagerAnchor = Date()
     }
 
     func selectStation(_ id: String, refresh: Bool = true) {

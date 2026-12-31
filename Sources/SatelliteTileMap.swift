@@ -376,7 +376,7 @@ struct SatelliteOverlayCanvas: View {
                 context.fill(box, with: .color(Color(hex: 0x050B10).opacity(0.82)))
                 context.stroke(box, with: .color(accent.opacity(0.30)), lineWidth: 1)
                 let text = Text(st.name)
-                    .font(.system(size: 11.5, weight: .medium))
+                    .font(.appSystem(size: 11.5, weight: .medium))
                     .tracking(0.5)
                     .foregroundColor(light)
                 context.draw(text, at: CGPoint(x: st.plate.midX, y: st.plate.midY), anchor: .center)
@@ -407,7 +407,7 @@ struct SatelliteOverlayCanvas: View {
                 context.fill(box, with: .color(Color(hex: 0x050A0F).opacity(0.90)))
                 context.stroke(box, with: .color(m.color.opacity(m.isSelected ? 0.95 : 0.55)), lineWidth: 1)
                 let text = Text(m.train.number)
-                    .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                    .font(.appSystem(size: 13, weight: .semibold, design: .monospaced))
                     .foregroundColor(m.isSelected ? m.color : light)
                 context.draw(text, at: CGPoint(x: m.pill.midX, y: m.pill.midY), anchor: .center)
             }
@@ -590,10 +590,10 @@ struct SatelliteMapView: View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
                 Text("本地推演")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.appSystem(size: 10, weight: .semibold))
                     .foregroundStyle(Theme.toneGold)
                 Text("卫星底图 · \(SatMapMath.zoomLabel(current.zoom)) · 拖动平移 / 双指缩放")
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.appSystem(size: 10, weight: .medium))
                     .foregroundStyle(Color(hex: 0xF1ECE1))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -642,7 +642,7 @@ struct SatelliteMapView: View {
                         loader.retryFailed()
                     } label: {
                         Text("全览")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.appSystem(size: 11, weight: .bold))
                             .foregroundStyle(Color(hex: 0xF1ECE1))
                             .frame(width: 38, height: 32)
                             .background(
@@ -670,7 +670,7 @@ struct SatelliteMapView: View {
             Spacer(minLength: 0)
             if status != .failed {
                 Text(statusText(status))
-                    .font(.system(size: 9, weight: .medium))
+                    .font(.appSystem(size: 9, weight: .medium))
                     .foregroundStyle(Color(hex: 0xF1ECE1).opacity(0.92))
                     .padding(.horizontal, 5)
                     .padding(.vertical, 2)
@@ -680,7 +680,7 @@ struct SatelliteMapView: View {
                     )
             }
             Text(SatMapMath.attribution)
-                .font(.system(size: 9, weight: .medium))
+                .font(.appSystem(size: 9, weight: .medium))
                 .foregroundStyle(Color(hex: 0xF1ECE1).opacity(0.92))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 5)
@@ -699,10 +699,10 @@ struct SatelliteMapView: View {
     private var fallbackView: some View {
         VStack(spacing: 6) {
             Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.appSystem(size: 16, weight: .semibold))
                 .foregroundStyle(Theme.toneGold)
             Text("卫星影像加载失败：当前无法获取 Esri 世界影像瓦片。演示线路与列车标记仍可使用（本地推演，非真实列车定位）；请检查网络后拖动、缩放或点「全览」重试。")
-                .font(.system(size: 11, weight: .medium))
+                .font(.appSystem(size: 11, weight: .medium))
                 .foregroundStyle(Color(hex: 0xF1ECE1))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -717,7 +717,7 @@ struct SatelliteMapView: View {
 
     private func chromeIcon(_ systemName: String) -> some View {
         Image(systemName: systemName)
-            .font(.system(size: 13, weight: .bold))
+            .font(.appSystem(size: 13, weight: .bold))
             .foregroundStyle(Color(hex: 0xF1ECE1))
             .frame(width: 38, height: 32)
             .background(

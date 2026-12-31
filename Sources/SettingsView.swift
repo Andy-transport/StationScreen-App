@@ -1,151 +1,605 @@
 import SwiftUI
+import Combine
+import UIKit
 
-/// 设置 / 关于面板：外观（跟随系统 / 深色 / 浅色）、刷新间隔、服务器地址与免责声明。
+// MARK: - 设置与关于（底栏第 6 格）
+// Apple Form(.insetGrouped) 质感的专业设置页：外观与 11 套主题配色 / 字号与动效 /
+// 广播与预警偏好 / 离线数据与缓存 / 各板块独立重置 / 关于与数据边界。
+
 struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
-    @Environment(\.dismiss) private var dismiss
-    @AppStorage(AppearanceMode.storageKey) private var appearanceRaw = AppearanceMode.system.rawValue
-    @AppStorage(SplashIntroView.storageKey) private var showSplash = true
+    @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var alerts: AlertsStore
 
-    private var appearance: AppearanceMode {
-        AppearanceMode(rawValue: appearanceRaw) ?? .system
+    @AppStorage(SplashIntroView.storageKey) private var showSplash = true
+    @AppStorage(SettingsView.toneKey) private var departureTone = "normal"
+
+    @State private var railSummary = RailDataRepository.cacheSummary()
+    @State private var geoSummary = RailGeoRepository.cacheSummary()
+    @State private var refreshingRail = false
+    @State private var refreshingGeo = false
+    @State private var refreshMessage = ""
+    @State private var pendingReset: ResetKind?
+    @State private var resetFeedback = ""
+    @State private var showPrivacy = false
+    @State private var showLegal = false
+
+    static let toneKey = "stationscreen.voiceTone"
+
+    private let themeColumns = [
+        GridItem(.flexible(), spacing: 8),
+        GridItem(.flexible(), spacing: 8),
+        GridItem(.flexible(), spacing: 8)
+    ]
+
+    enum ResetKind: String, Identifiable {
+        case info, board, timetable, position, alerts
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .info: return "重置 01 车站信息"
+            case .board: return "重置 02 车站大屏"
+            case .timetable: return "重置 03 运行时刻"
+            case .position: return "重置 04 列车位置"
+            case .alerts: return "重置 05 列车预警"
+            }
+        }
+
+        var note: String {
+            switch self {
+            case .info: return "搜索与筛选（全部 / 始发 / 终到 / 经停、隐藏已发）回到默认，并回到北京丰台"
+            case .board: return "上下行方向回到上行，翻页锚点归零"
+            case .timetable: return "选中线路 / 车次、缩放、跟随、模拟晚点与虚拟时钟"
+            case .position: return "演示线路、选中车次、晚点、底图模式与虚拟时钟"
+            case .alerts: return "预警阈值恢复 5 km、清除本机定位并关闭后台监测"
+            }
+        }
     }
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                Theme.background.ignoresSafeArea()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 14) {
-                        section("外观") {
-                            Picker("显示模式", selection: $appearanceRaw) {
-                                ForEach(AppearanceMode.allCases) { mode in
-                                    Text(mode.label).tag(mode.rawValue)
-                                }
-                            }
-                            .pickerStyle(.segmented)
-                            .tint(Theme.gold)
-                            HStack(alignment: .top, spacing: 8) {
-                                Image(systemName: appearance.icon)
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .foregroundStyle(Theme.gold)
-                                    .padding(.top, 1)
-                                Text(appearance.footnote)
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(Theme.textSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        section("启动动画") {
-                            Toggle(isOn: $showSplash) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("启动动画（550W 片头）")
-                                        .font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(Theme.textPrimary)
-                                    Text("冷启动时播放约 3.4 秒的「550W 站务推演」概念片头，播放期间可随时点「跳过片头」直接进入。")
-                                        .font(.system(size: 11))
-                                        .foregroundStyle(Theme.textSecondary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                            }
-                            .toggleStyle(SwitchToggleStyle(tint: Theme.gold))
-                            .accessibilityIdentifier("showSplashToggle")
-                        }
-                        section("关于本应用") {
-                            infoRow("名称", "车站信息屏")
-                            infoRow("版本", "1.0.6 (7)")
-                            infoRow("Bundle ID", "com.andy.stationscreenapp")
-                            infoRow("最低系统", "iOS 17.0")
-                        }
-                        section("数据与刷新") {
-                            infoRow("自动刷新", "45 秒（与服务端缓存 TTL 一致）")
-                            infoRow("失败重试", "12 秒")
-                            infoRow("车站大屏", "每侧最多 40 条 · 每页 14 条 · 20 秒自动翻页")
-                            infoRow("检票 / 候车", "开点前 ≤15 分钟显示「检票」，>15 分钟显示「候车」（本地推断）")
-                        }
-                        section("服务器") {
-                            Text(APIClient.baseURLString)
-                                .font(.system(size: 13, weight: .medium, design: .monospaced))
-                                .foregroundStyle(Theme.gold)
-                                .textSelection(.enabled)
-                            infoRow("接口", "/api/screen/trains · /api/stations · /api/announcements/synthesize")
-                            infoRow("车站目录", "\(store.directory.count) 站 · \(store.directory.sourceName)")
-                            infoRow("ATS 例外", "仅对 39.106.52.177 开放 HTTP 明文")
-                        }
-                        section("01 车站语音播报") {
-                            infoRow("自动播报", "本地按计划时刻推算：检票为开点前 20 分、催促为开点前 10 分、停止检票为开点前 5 分\n到站：终到按计划到点，过路车提前 10 分作到站预告")
-                            infoRow("试听", "点 01 车站信息里的任意车次，弹出「{车次} 次播报试听」，可选 检票 / 到站 / 催促 / 停止检票 试听")
-                            infoRow("音频", "云端 POST /api/announcements/synthesize 合成 WAV（需联网）；原生 AVAudioSession(.playback) + AVAudioPlayer 播放")
-                            infoRow("非官方", "本地推算 · 非官方播音；不代表实际检票、正晚点或官方调度")
-                        }
-                        section("03 运行时刻 · 全国铁路运行图") {
-                            infoRow("数据", "运行时拉取 \(APIClient.baseURLString)/site/rail_data.js（路路通离线线路包，约 3.4 MB，非官方、非实时），解析后缓存到本地 Caches/rail_data.js；不随 IPA 打包。离线时优先用缓存，首次离线且无缓存时回退本地演示推演")
-                            infoRow("更新时间", "可用「刷新数据」重新拉取；线路选择支持按线名 / 站名搜索与 全部 / 高速 / 普速 / 可绘 筛选")
-                            infoRow("运行图", "暗色画布：横轴沿底部为站序，右侧纵轴为时间（向下流动，24:00+ 表示跨零点次日）；每线合并时刻变体（末尾字母）后绘制 1000+ 列运行线")
-                            infoRow("交互", "单指拖动平移 · 双指捏合缩放 1×–12×（10%–1200%）· 跟随 / 全景 / ＋ / －")
-                            infoRow("已选列车", "点击运行线或在途圆点选中 · 状态（待发 / 候车 / 停站中 / 在途 / 已到达）· 停站时间线 · 模拟晚点 +10 分 / 恢复正点")
-                            infoRow("虚拟时钟", "本板块独立 · 默认当天 08:10:00、1× · 1× / 10× / 60× / 300× · 暂停 / 播放 · 跳转到时刻")
-                            infoRow("口径", "线路级别按线名关键字推断（非官方）；运行状态、在途圆点与模拟晚点都是本地按时刻表推算，不是实时列车位置")
-                        }
-                        section("04 列车位置") {
-                            infoRow("独立副本", "四个板块各自独立存档、独立虚拟时钟，互不联动")
-                            infoRow("虚拟时钟", "1× / 10× / 60× / 300× · 暂停 / 播放 · 跳转到时刻")
-                            infoRow("卫星底图", "Esri World Imagery 公开 HTTPS 瓦片（需联网）· 拖动平移 / 双指缩放 / ＋ － 全览")
-                            infoRow("署名", "Tiles © Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community")
-                        }
-                        section("免责声明") {
-                            Text("仅限个人侧载 · 非官方数据。01 / 02 车次来自 12306 微信小程序「车站大屏」接口的非官方代理，不是铁路官方授权实时数据；不提供正晚点与检票口，接口缺失字段显示「—」。车站大屏的上行 / 下行按车次号末位奇偶推断，检票 / 候车按计划开点本地推断，均仅供参考。01 车站信息里的「车站语音播报」为本地按计划时刻推算的辅助播报：检票 / 催促 / 停止检票分别为开点前 20 / 10 / 5 分，到站为计划到点（过路车提前 10 分预告）；音频由服务器 /api/announcements/synthesize 接口拼接预录素材（需联网），非铁路官方播音，也不代表实际检票或正晚点。03 运行时刻为全国铁路运行图：线路、站序、公里数与车次停站时刻来自运行时拉取的路路通离线线路包（/site/rail_data.js，非官方、非实时），缓存于本地 Caches/rail_data.js；运行状态、在途圆点与「模拟晚点」都是本地按时刻表推算，不是实时列车位置，也不与大屏真实车次联动，只改动当前板块的副本；首次离线且无缓存时回退本地演示推演。04 列车位置为本地演示推演：演示时刻表 + 虚拟时钟，不是真实列车时刻或位置，也不与大屏的真实车次联动；「模拟晚点」只改动当前板块的副本。卫星底图仅使用公开影像（Esri World Imagery，需联网）作为可拖动背景，站点为近似演示坐标，连线为站点间直线示意，不代表实际铁路走向，列车标记仍为本地推演，非真实列车定位。")
-                                .font(.system(size: 12))
-                                .foregroundStyle(Theme.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+        ZStack {
+            Theme.background.ignoresSafeArea()
+            VStack(spacing: 0) {
+                AppTopBar(showsStationSwitch: false)
+                Rectangle()
+                    .fill(Theme.border)
+                    .frame(height: 1)
+                Form {
+                    themeSection
+                    preferenceSection
+                    cacheSection
+                    resetSection
+                    aboutSection
+                    Section {
+                        Color.clear
+                            .frame(height: 84)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                     }
-                    .padding(16)
-                    .frame(maxWidth: 700)
-                    .frame(maxWidth: .infinity)
                 }
+                .scrollContentBackground(.hidden)
+                .background(Theme.background)
             }
-            .navigationTitle("设置与关于")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Text("完成")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(Theme.goldSoft)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(LiquidGlassButtonStyle(shape: Capsule(), tone: .selected))
-                }
+        }
+        .onAppear { reloadSummaries() }
+        .sheet(isPresented: $showPrivacy) {
+            PrivacyPolicyView()
+        }
+        .sheet(isPresented: $showLegal) {
+            LegalNoticeView()
+        }
+        .onChange(of: alerts.preparedVersion) { _, _ in reloadSummaries() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            reloadSummaries()
+        }
+        .confirmationDialog(
+            "确认重置",
+            isPresented: Binding(
+                get: { pendingReset != nil },
+                set: { if !$0 { pendingReset = nil } }
+            ),
+            presenting: pendingReset
+        ) { kind in
+            Button("确认重置", role: .destructive) {
+                performReset(kind)
+                pendingReset = nil
             }
-            .toolbarBackground(Theme.panel, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            Button("取消", role: .cancel) { pendingReset = nil }
+        } message: { kind in
+            Text("将\(kind.title)：\(kind.note)。只影响该板块，其他板块不受影响。")
         }
     }
 
-    private func section<Content: View>(_ title: String, @ViewBuilder content: @escaping () -> Content) -> some View {
-        Panel {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(title)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Theme.gold)
-                content()
+    // MARK: - 外观与配色
+
+    private var themeSection: some View {
+        Section {
+            LazyVGrid(columns: themeColumns, spacing: 8) {
+                ForEach(ThemeChoice.allCases) { choice in
+                    themeCell(choice)
+                }
             }
+            .padding(.vertical, 4)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("当前主题：\(theme.choice.title)")
+                    .font(.appSystem(size: 12, weight: .semibold))
+                    .foregroundStyle(Theme.textPrimary)
+                Text(theme.choice.summary)
+                    .font(.appSystem(size: 11))
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if theme.choice == .newyear {
+                Toggle(isOn: Binding(get: { theme.bannerEnabled }, set: { theme.bannerEnabled = $0 })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("顶部新年祝福条")
+                            .font(.appSystem(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.textPrimary)
+                        Text("「新年红金」主题下在顶部显示细窄的红金祝福条。")
+                            .font(.appSystem(size: 11))
+                            .foregroundStyle(Theme.textSecondary)
+                    }
+                }
+                .toggleStyle(SwitchToggleStyle(tint: Theme.gold))
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("界面字号")
+                        .font(.appSystem(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.textPrimary)
+                    Spacer()
+                    Text(theme.fontScaleLabel)
+                        .font(.appSystem(size: 13, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(Theme.gold)
+                }
+                Slider(
+                    value: Binding(
+                        get: { Double(theme.fontScale) },
+                        set: { theme.setFontScale(CGFloat($0)) }
+                    ),
+                    in: 0.9...1.3,
+                    step: 0.02
+                )
+                .tint(Theme.gold)
+                .accessibilityLabel("界面字号")
+                Text("0.9×–1.3× 全 App 生效；调大后适合远距离查看大屏参考样式。")
+                    .font(.appSystem(size: 11))
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Toggle(isOn: Binding(get: { theme.reduceMotion }, set: { theme.reduceMotion = $0 })) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("减少动效")
+                        .font(.appSystem(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.textPrimary)
+                    Text("关闭轮播淡入、过渡等非必要动画；不影响功能开关与数据刷新。")
+                        .font(.appSystem(size: 11))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+            }
+            .toggleStyle(SwitchToggleStyle(tint: Theme.gold))
+
+            Toggle(isOn: $showSplash) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("启动动画（550W 片头）")
+                        .font(.appSystem(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.textPrimary)
+                    Text("冷启动时播放约 3.4 秒的「550W 站务推演」概念片头，播放期间可随时点「跳过片头」直接进入。")
+                        .font(.appSystem(size: 11))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+            }
+            .toggleStyle(SwitchToggleStyle(tint: Theme.gold))
+            .accessibilityIdentifier("showSplashToggle")
+        } header: {
+            sectionHeader("外观与配色")
+        } footer: {
+            Text("「跟随系统」按系统的浅色 / 深色偏好切换（默认）；「浅色」「深色」固定明暗，「彩色」是随站色相的高饱和柔和浅色底，这些都随当前车站取站色（北京丰台 = 丰台金黄，哈尔滨 = 冰城青蓝，其余车站按城市固定取铁路蓝 / 夜间暗红 / 京张绿）。「新年红金」是独立节庆主题：全 App 切换为喜庆红金，顶部可显示新年祝福条，不随站色变化。「随站（旧）」与旧五套「丰台金黄 / 冰城青蓝 / 铁路蓝 / 夜间暗红 / 京张绿」保留原深色站色底。所有主题只是界面配色，不改动车次数据；选择实时生效并保存在本机（stationscreen.theme）。")
+                .font(.appSystem(size: 11))
+                .foregroundStyle(Theme.textMuted)
         }
+    }
+
+    private func themeCell(_ choice: ThemeChoice) -> some View {
+        let selected = theme.choice == choice
+        let colors = choice.swatch.colors.map { Color(hex: $0) }
+        return Button {
+            theme.setChoice(choice)
+        } label: {
+            VStack(spacing: 5) {
+                ZStack {
+                    if colors.count <= 1 {
+                        Circle().fill(colors.first ?? Theme.gold)
+                    } else {
+                        Circle().fill(
+                            LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                        )
+                    }
+                    Circle().strokeBorder(Color.white.opacity(0.30), lineWidth: 1)
+                    if selected {
+                        Circle()
+                            .fill(Color.black.opacity(0.35))
+                            .frame(width: 22, height: 22)
+                        Image(systemName: "checkmark")
+                            .font(.appSystem(size: 11, weight: .bold))
+                            .foregroundStyle(Color.white)
+                    }
+                }
+                .frame(width: 26, height: 26)
+                Text(choice.title)
+                    .font(.appSystem(size: 11, weight: .semibold))
+                    .foregroundStyle(selected ? Theme.goldSoft : Theme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 2)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(selected ? Theme.gold.opacity(0.14) : Theme.panelRaised)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .stroke(selected ? Theme.gold : Theme.border.opacity(0.7), lineWidth: selected ? 1.6 : 1)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("主题：\(choice.title)")
+        .accessibilityAddTraits(selected ? [.isSelected, .isButton] : [.isButton])
+    }
+
+    // MARK: - 广播与预警偏好
+
+    private var preferenceSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("发车提醒提示音")
+                    .font(.appSystem(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.textPrimary)
+                Picker("发车提醒提示音档位", selection: $departureTone) {
+                    Text("正常广播提示音").tag("normal")
+                    Text("发车铃（仅前置）").tag("bell")
+                    Text("关闭提示音").tag("off")
+                }
+                .pickerStyle(.segmented)
+                .tint(Theme.gold)
+                .labelsHidden()
+                Text(departureToneNote(departureTone))
+                    .font(.appSystem(size: 11))
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Button {
+                store.setMode(.alerts)
+            } label: {
+                HStack(alignment: .center, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("预警阈值与后台监测")
+                            .font(.appSystem(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.textPrimary)
+                        Text("阈值 \(alerts.warnText) km · \(alerts.locStatus == .ok ? "已定位" : alerts.locStatus.label) · 后台监测：\(alerts.monitorStatusText)")
+                            .font(.appSystem(size: 11))
+                            .foregroundStyle(Theme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 4)
+                    Text("前往 05 列车预警")
+                        .font(.appSystem(size: 11, weight: .semibold))
+                        .foregroundStyle(Theme.goldSoft)
+                    Image(systemName: "chevron.right")
+                        .font(.appSystem(size: 11, weight: .semibold))
+                        .foregroundStyle(Theme.textMuted)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("切换到 05 列车预警板块")
+        } header: {
+            sectionHeader("广播与预警偏好")
+        } footer: {
+            Text("提示音档位仅作用于「准备开车 / 发车提醒」场景，选择保存在本机（stationscreen.voiceTone）；iOS 当前播报场景（检票 / 到站 / 催促 / 停止检票）仍沿用正常提示音。预警阈值默认 5 km，只持久化阈值偏好；本机坐标仅内存，不写存档。")
+                .font(.appSystem(size: 11))
+                .foregroundStyle(Theme.textMuted)
+        }
+    }
+
+    private func departureToneNote(_ tone: String) -> String {
+        switch tone {
+        case "bell": return "仅前置叠加包「准备开车（站台）/ 发车铃」原声，不加结束提醒音。"
+        case "off": return "不加任何提示音，只播放预录人声拼接。"
+        default: return "开始 + 结束提醒音，与旧播报一致。"
+        }
+    }
+
+    // MARK: - 离线数据与缓存
+
+    private var cacheSection: some View {
+        Section {
+            cacheRow(
+                title: "线路离线包 rail_data.js",
+                summary: railSummary,
+                endpoint: "\(APIClient.baseURLString)/site/rail_data.js"
+            )
+            cacheRow(
+                title: "站坐标包 rail_geo_data.js",
+                summary: geoSummary,
+                endpoint: "\(APIClient.baseURLString)/site/rail_geo_data.js"
+            )
+            HStack(spacing: 8) {
+                Button {
+                    refreshRailCache()
+                } label: {
+                    HStack(spacing: 4) {
+                        if refreshingRail {
+                            ProgressView().controlSize(.small).tint(Theme.goldSoft)
+                        }
+                        Text("刷新离线数据")
+                            .font(.appSystem(size: 12, weight: .semibold))
+                    }
+                    .foregroundStyle(Theme.goldSoft)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 7)
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(LiquidGlassButtonStyle(shape: Capsule(), tone: .primary))
+                .disabled(refreshingRail || refreshingGeo)
+
+                Button {
+                    refreshGeoCache()
+                } label: {
+                    HStack(spacing: 4) {
+                        if refreshingGeo {
+                            ProgressView().controlSize(.small).tint(Theme.goldSoft)
+                        }
+                        Text("刷新站坐标")
+                            .font(.appSystem(size: 12, weight: .semibold))
+                    }
+                    .foregroundStyle(Theme.goldSoft)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 7)
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(LiquidGlassButtonStyle(shape: Capsule(), tone: .neutral))
+                .disabled(refreshingRail || refreshingGeo)
+            }
+            if !refreshMessage.isEmpty {
+                Text(refreshMessage)
+                    .font(.appSystem(size: 11))
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } header: {
+            sectionHeader("离线数据与缓存")
+        } footer: {
+            Text("两个离线包都在运行时从服务器拉取并缓存到本地 Caches/，不随 IPA 打包。03 运行时刻 / 05 列车预警共用 rail_data.js；05 另需 rail_geo_data.js（只解析 RAIL_GEO_META 与 RAIL_STATION_GEO）。刷新失败时保留旧缓存并提示。")
+                .font(.appSystem(size: 11))
+                .foregroundStyle(Theme.textMuted)
+        }
+    }
+
+    private func cacheRow(title: String, summary: OfflineFileSummary, endpoint: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Text(title)
+                    .font(.appSystem(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.textPrimary)
+                Spacer(minLength: 4)
+                MicroBadge(text: summary.exists ? "已缓存" : "未缓存", color: summary.exists ? Theme.green : Theme.gray)
+            }
+            Text("大小 \(summary.sizeText) · 版本 \(summary.version)")
+                .font(.appSystem(size: 11, design: .monospaced))
+                .foregroundStyle(Theme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("构建时间 \(summary.builtAt) · \(summary.detail)")
+                .font(.appSystem(size: 11))
+                .foregroundStyle(Theme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(endpoint)
+                .font(.appSystem(size: 10, design: .monospaced))
+                .foregroundStyle(Theme.textMuted)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func reloadSummaries() {
+        railSummary = RailDataRepository.cacheSummary()
+        geoSummary = RailGeoRepository.cacheSummary()
+    }
+
+    private func refreshRailCache() {
+        if refreshingRail { return }
+        refreshingRail = true
+        refreshMessage = ""
+        Task { @MainActor in
+            do {
+                _ = try await RailDataRepository.refreshCache()
+                railSummary = RailDataRepository.cacheSummary()
+                refreshMessage = "线路离线包 rail_data.js 已刷新（\(railSummary.sizeText)）。03 / 05 页面内点刷新即可重新载入。"
+            } catch {
+                let message = (error as? RailDataError)?.errorDescription ?? (error as? RailGeoError)?.errorDescription ?? error.localizedDescription
+                refreshMessage = "线路离线包刷新失败：\(message)（已保留旧缓存）"
+            }
+            refreshingRail = false
+        }
+    }
+
+    private func refreshGeoCache() {
+        if refreshingGeo { return }
+        refreshingGeo = true
+        refreshMessage = ""
+        Task { @MainActor in
+            do {
+                _ = try await RailGeoRepository.refreshCache()
+                geoSummary = RailGeoRepository.cacheSummary()
+                refreshMessage = "站坐标包 rail_geo_data.js 已刷新（\(geoSummary.sizeText)）。05 列车预警点「刷新站坐标」即可重新载入。"
+            } catch {
+                let message = (error as? RailGeoError)?.errorDescription ?? error.localizedDescription
+                refreshMessage = "站坐标包刷新失败：\(message)（已保留旧缓存）"
+            }
+            refreshingGeo = false
+        }
+    }
+
+    // MARK: - 各板块独立重置
+
+    private var resetSection: some View {
+        Section {
+            ForEach([ResetKind.info, .board, .timetable, .position, .alerts]) { kind in
+                Button {
+                    pendingReset = kind
+                } label: {
+                    HStack(alignment: .center, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(kind.title)
+                                .font(.appSystem(size: 13, weight: .semibold))
+                                .foregroundStyle(Theme.textPrimary)
+                            Text(kind.note)
+                                .font(.appSystem(size: 11))
+                                .foregroundStyle(Theme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 4)
+                        Image(systemName: "arrow.counterclockwise")
+                            .font(.appSystem(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.red)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(kind.title)，点击后需二次确认")
+            }
+            if !resetFeedback.isEmpty {
+                Text(resetFeedback)
+                    .font(.appSystem(size: 11))
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } header: {
+            sectionHeader("各板块独立重置")
+        } footer: {
+            Text("每个板块各自独立存档、互不联动；点击后会弹出二次确认，确认后只重置该板块的本地偏好与推演状态，不会删除已缓存的离线数据。")
+                .font(.appSystem(size: 11))
+                .foregroundStyle(Theme.textMuted)
+        }
+    }
+
+    private func performReset(_ kind: ResetKind) {
+        switch kind {
+        case .info:
+            store.resetInfo()
+        case .board:
+            store.resetBoard()
+        case .timetable:
+            UserDefaults.standard.removeObject(forKey: RailTimetableStore.storageKey)
+            NotificationCenter.default.post(name: .resetTimetable, object: nil)
+        case .position:
+            NotificationCenter.default.post(name: .resetPosition, object: nil)
+        case .alerts:
+            alerts.resetAll()
+        }
+        resetFeedback = "已重置：\(kind.title)（仅该板块）。"
+    }
+
+    // MARK: - 关于与数据边界
+
+    private var aboutSection: some View {
+        Section {
+            infoRow("名称", "知轨")
+            infoRow("版本", "1.0.7 (8)")
+            infoRow("Bundle ID", "com.andy.stationscreenapp")
+            infoRow("最低系统", "iOS 17.0")
+            infoRow("底栏", "6 格紧凑液态玻璃底栏：信息 / 大屏 / 时刻 / 位置 / 预警 / 设置")
+            infoRow("主题", "11 套主题配色（跟随系统 / 彩色 / 新年红金 / 浅色 / 深色 / 随站（旧）/ 丰台金黄 / 冰城青蓝 / 铁路蓝 / 夜间暗红 / 京张绿）")
+            infoRow("01 / 02 数据", "12306 车站大屏（微信小程序接口的非官方代理），不含正晚点、检票口缺失显示「—」")
+            infoRow("03 运行时刻", "运行时拉取 \(APIClient.baseURLString)/site/rail_data.js（路路通离线线路包，非官方、非实时），缓存到 Caches/rail_data.js；虚拟时钟为本地推演")
+            infoRow("04 列车位置", "本地演示推演（演示时刻表 + 虚拟时钟）；卫星底图 Esri World Imagery（需联网）")
+            infoRow("05 列车预警", "全国离线时刻 rail_data.js × 站坐标 rail_geo_data.js（OSM @railroute-ts/china，ODbL-1.0），缺站按线路站序估算补全；本机定位来自 CoreLocation，仅存内存、不上传服务器")
+            infoRow("卫星底图", "Esri World Imagery（HTTPS）：Tiles © Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community")
+            Button {
+                showPrivacy = true
+            } label: {
+                linkRow(title: "隐私政策", subtitle: "定位仅本机内存 · 不上传 · 本地存储与网络请求说明")
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("打开原生隐私政策详情页")
+            Button {
+                showLegal = true
+            } label: {
+                linkRow(title: "法律声明与许可证明", subtitle: "版权归属 · 非官方声明 · 数据估算免责 · OSM / Esri 署名")
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("打开原生法律声明与许可证明详情页")
+            VStack(alignment: .leading, spacing: 4) {
+                Text("诚实边界与免责声明")
+                    .font(.appSystem(size: 12, weight: .semibold))
+                    .foregroundStyle(Theme.gold)
+                Text("仅限个人侧载 · 非官方数据。知轨为独立个人项目，与国铁集团、12306 官方无任何关联。时刻来自路路通离线包，没有开行日期校验，不代表当日实际开行，也不反映临时停运 / 加开 / 调度调整；已知站坐标来自 OSM 公开近似数据（@railroute-ts/china，ODbL-1.0），不是精确线路走向；本机坐标是设备软件定位（需授权、可能误差数百米到数公里），不是官方定位；缺站坐标按线路站序估算补全，估算非实测、非官方；列车位置、速度、里程、区间均为按当前北京时间线性插值估算，不是实时列车位置，非官方、非保证。机车 / 车底、配属离线数据无字段，显示「—」，不编造。卫星底图仅使用公开影像（Esri World Imagery，需联网）作为可拖动背景，全国铁路线为虚拟示意，非实测轨迹。01 / 02 车次来自 12306 微信小程序「车站大屏」接口的非官方代理，不是铁路官方授权实时数据。")
+                    .font(.appSystem(size: 11))
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, 2)
+            VStack(alignment: .center, spacing: 3) {
+                Text("知轨 版权所有")
+                    .font(.appSystem(size: 11, weight: .semibold))
+                    .foregroundStyle(Theme.textSecondary)
+                Text("Copyright © 2026-2027 RailMind. All rights reserved.")
+                    .font(.appSystem(size: 10))
+                    .foregroundStyle(Theme.textMuted)
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+            .multilineTextAlignment(.center)
+            .padding(.top, 6)
+            .padding(.bottom, 4)
+        } header: {
+            sectionHeader("关于与数据边界")
+        }
+    }
+
+    private func sectionHeader(_ title: String) -> some View {
+        Text(title)
+            .font(.appSystem(size: 12, weight: .semibold))
+            .foregroundStyle(Theme.gold)
+    }
+
+    private func linkRow(title: String, subtitle: String) -> some View {
+        HStack(alignment: .center, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.appSystem(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.goldSoft)
+                Text(subtitle)
+                    .font(.appSystem(size: 11))
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right")
+                .font(.appSystem(size: 11, weight: .semibold))
+                .foregroundStyle(Theme.textMuted)
+        }
+        .contentShape(Rectangle())
     }
 
     private func infoRow(_ title: String, _ value: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Text(title)
-                .font(.system(size: 12))
+                .font(.appSystem(size: 12))
                 .foregroundStyle(Theme.textMuted)
-                .frame(width: 76, alignment: .leading)
+                .frame(width: 84, alignment: .leading)
             Text(value)
-                .font(.system(size: 12))
+                .font(.appSystem(size: 12))
                 .foregroundStyle(Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

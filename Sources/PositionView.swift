@@ -260,13 +260,13 @@ struct SchematicCanvas: View {
             context.stroke(inner, with: .color(accent), lineWidth: 2)
 
             let nameText = Text(node.name)
-                .font(.system(size: nameFont, weight: .medium))
+                .font(.appSystem(size: nameFont, weight: .medium))
                 .tracking(0.8)
                 .foregroundColor(Theme.textPrimary)
             context.draw(nameText, at: CGPoint(x: p.x, y: p.y + node.labelDy - 5), anchor: .center)
             if !node.sub.isEmpty {
                 let subText = Text(node.sub)
-                    .font(.system(size: subFont))
+                    .font(.appSystem(size: subFont))
                     .foregroundColor(Theme.textMuted)
                 context.draw(subText, at: CGPoint(x: p.x, y: p.y + node.labelDy + 10), anchor: .center)
             }
@@ -299,19 +299,19 @@ struct SchematicCanvas: View {
             context.fill(box, with: .color(Color(hex: 0x060B0F).opacity(0.88)))
             context.stroke(box, with: .color(m.color.opacity(m.isSelected ? 0.95 : 0.35)), lineWidth: 1)
             let text = Text(m.train.number)
-                .font(.system(size: pillFont, weight: .semibold, design: .monospaced))
+                .font(.appSystem(size: pillFont, weight: .semibold, design: .monospaced))
                 .foregroundColor(m.isSelected ? m.color : lightInk)
             context.draw(text, at: CGPoint(x: rect.midX, y: rect.midY), anchor: .center)
         }
 
         // 角标文字
         let caption = Text("SCHEMATIC MAP · 线路示意，不按真实比例")
-            .font(.system(size: scaledFont(9, min: 8), weight: .medium))
+            .font(.appSystem(size: scaledFont(9, min: 8), weight: .medium))
             .tracking(0.9)
             .foregroundColor(Theme.textMuted)
         context.draw(caption, at: CGPoint(x: 26, y: 28), anchor: .leading)
         let note = Text(layout.route.note)
-            .font(.system(size: scaledFont(10, min: 8.5)))
+            .font(.appSystem(size: scaledFont(10, min: 8.5)))
             .foregroundColor(Theme.textMuted)
         context.draw(note, at: CGPoint(x: W - 25, y: H - 22), anchor: .trailing)
     }
@@ -350,11 +350,11 @@ struct PositionSideList: View {
                 HStack(alignment: .top, spacing: 8) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("ON THE LINE · 本线列车")
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .font(.appSystem(size: 10, weight: .semibold, design: .monospaced))
                             .tracking(1.0)
                             .foregroundStyle(Theme.gold)
                         Text("列车位置")
-                            .font(.system(size: 18, weight: .bold))
+                            .font(.appSystem(size: 18, weight: .bold))
                             .foregroundStyle(Theme.textPrimary)
                     }
                     Spacer(minLength: 6)
@@ -382,16 +382,16 @@ struct PositionSideList: View {
                     .fill(color)
                     .frame(width: 8, height: 8)
                 Text(train.number)
-                    .font(.system(size: 13, weight: .bold, design: .monospaced))
+                    .font(.appSystem(size: 13, weight: .bold, design: .monospaced))
                     .foregroundStyle(active ? Theme.goldSoft : Theme.textPrimary)
                 Text("\(train.origin) → \(train.destination)")
-                    .font(.system(size: 11))
+                    .font(.appSystem(size: 11))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Spacer(minLength: 4)
                 Text(status.label)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.appSystem(size: 11, weight: .semibold))
                     .foregroundStyle(status.color.color)
                     .fixedSize()
             }
@@ -450,28 +450,28 @@ struct PositionDetailCard: View {
         Panel(padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("POSITION · 当前推断")
-                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                    .font(.appSystem(size: 10, weight: .semibold, design: .monospaced))
                     .tracking(1.0)
                     .foregroundStyle(Theme.gold)
 
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(train.number)
-                        .font(.system(size: 30, weight: .bold, design: .monospaced))
+                        .font(.appSystem(size: 30, weight: .bold, design: .monospaced))
                         .foregroundStyle(Theme.gold)
                     Text("\(train.type) · \(train.directionLabel)")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.appSystem(size: 12, weight: .medium))
                         .foregroundStyle(Theme.textSecondary)
                 }
 
                 HStack(spacing: 6) {
                     Text(train.origin)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.appSystem(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.appSystem(size: 11, weight: .bold))
                         .foregroundStyle(Theme.gold)
                     Text(train.destination)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.appSystem(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                 }
 
@@ -493,7 +493,7 @@ struct PositionDetailCard: View {
                     DemoStatusPill(status: status)
                     if delay > 0 {
                         Text("推演晚点 +\(delay) 分")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.appSystem(size: 11, weight: .semibold))
                             .foregroundStyle(Theme.orange)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
@@ -555,6 +555,9 @@ struct PositionView: View {
         .onReceive(ticker) { date in
             model.tick(date)
         }
+        .onReceive(NotificationCenter.default.publisher(for: .resetPosition)) { _ in
+            model.resetToDefaults()
+        }
     }
 
     // MARK: 控件区（线路页签 + 说明 + 底图模式）
@@ -565,12 +568,12 @@ struct PositionView: View {
                 model.setRoute(id)
             }
             Text(model.route.note)
-                .font(.system(size: 11))
+                .font(.appSystem(size: 11))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Text("底图")
-                    .font(.system(size: 10))
+                    .font(.appSystem(size: 10))
                     .foregroundStyle(Theme.textMuted)
                 Spacer(minLength: 6)
                 DemoSegmentedControl(
@@ -598,20 +601,20 @@ struct PositionView: View {
                 HStack(alignment: .top, spacing: 8) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(satellite ? "SATELLITE BASE · \(route.short) · 本地演示" : "ROUTE SCHEMATIC · \(route.short)")
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .font(.appSystem(size: 10, weight: .semibold, design: .monospaced))
                             .tracking(0.8)
                             .foregroundStyle(Theme.gold)
                         Text(route.name)
-                            .font(.system(size: 20, weight: .bold))
+                            .font(.appSystem(size: 20, weight: .bold))
                             .foregroundStyle(Theme.textPrimary)
                         Text(satellite ? "卫星底图可拖动、双指缩放；站点为近似演示坐标，线路为站点间直线示意。" : route.note)
-                            .font(.system(size: 11))
+                            .font(.appSystem(size: 11))
                             .foregroundStyle(Theme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 6)
                     Text(DemoClock.clockText(nowMs, seconds: true))
-                        .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                        .font(.appSystem(size: 13, weight: .semibold, design: .monospaced))
                         .monospacedDigit()
                         .foregroundStyle(Theme.gold)
                         .padding(.horizontal, 8)
@@ -672,7 +675,7 @@ struct PositionView: View {
         VStack(alignment: .leading, spacing: 6) {
             DemoLegend()
             Text(satellite ? "底图 © Esri · 演示叠加层 · 非真实列车定位 · 逐秒更新" : "线路示意 · 位置随本板块时钟逐秒更新")
-                .font(.system(size: 10))
+                .font(.appSystem(size: 10))
                 .foregroundStyle(Theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -706,7 +709,7 @@ struct PositionView: View {
         } else {
             Panel(padding: 14) {
                 Text("点击线路上的列车编号，或在上方列表选择一趟车。")
-                    .font(.system(size: 12))
+                    .font(.appSystem(size: 12))
                     .foregroundStyle(Theme.textSecondary)
             }
         }
@@ -718,14 +721,14 @@ struct PositionView: View {
         VStack(alignment: .leading, spacing: 8) {
             Panel(padding: 12) {
                 Text("位置由本板块的时刻表与虚拟时钟插值推演，非真实列车定位。卫星底图只更换背景，不改变位置推演；切换本站或其它板块的时钟，不会改变这里。")
-                    .font(.system(size: 11))
+                    .font(.appSystem(size: 11))
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(satellite
                  ? "所有列车位置均为根据演示时刻表插值得到的推演位置，不代表真实列车所在位置。卫星底图仅使用公开影像（Esri World Imagery，需联网）：站点是近似演示坐标，线路是站点间直线示意，不代表实际铁路走向；列车标记仍是本地推演，不是真实列车定位。拖动、双指缩放只改变视野。"
                  : "所有列车位置均为根据演示时刻表插值得到的推演位置，不代表真实列车所在位置。线路形状只是示意，不是比例地图。")
-                .font(.system(size: 11))
+                .font(.appSystem(size: 11))
                 .foregroundStyle(Theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }

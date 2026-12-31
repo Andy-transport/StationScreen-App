@@ -31,7 +31,7 @@ struct ShowBoardView: View {
                 )
             }
             Text("上行 / 下行按车次号末位奇偶推断（偶数为上行、奇数为下行）；检票 / 候车按计划开点本地推断，均非官方状态，仅供参考。每侧最多 40 条、每页 14 条、20 秒翻页。")
-                .font(.system(size: 11))
+                .font(.appSystem(size: 11))
                 .foregroundStyle(Theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)
@@ -116,10 +116,10 @@ struct BoardHeadCard: View {
             SealBox(text: String((station.city.isEmpty ? station.name : station.city).prefix(1)))
             VStack(alignment: .leading, spacing: 3) {
                 Text(station.full)
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.appSystem(size: 22, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
                 Text("\(station.en) · \(station.code) · \(station.bureau)")
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .font(.appSystem(size: 10, weight: .medium, design: .monospaced))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(2)
             }
@@ -129,10 +129,10 @@ struct BoardHeadCard: View {
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("旅客服务信息")
-                .font(.system(size: 16, weight: .bold))
+                .font(.appSystem(size: 16, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
             Text("PASSENGER INFORMATION DISPLAY")
-                .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                .font(.appSystem(size: 9, weight: .semibold, design: .monospaced))
                 .tracking(1.1)
                 .foregroundStyle(Theme.gold)
         }
@@ -141,14 +141,14 @@ struct BoardHeadCard: View {
     private var dateClock: some View {
         VStack(alignment: .trailing, spacing: 2) {
             Text(BoardRules.bjLongDate(store.now))
-                .font(.system(size: 11))
+                .font(.appSystem(size: 11))
                 .foregroundStyle(Theme.textSecondary)
             Text(BoardRules.bjClockText(store.now))
-                .font(.system(size: 22, weight: .semibold, design: .monospaced))
+                .font(.appSystem(size: 22, weight: .semibold, design: .monospaced))
                 .monospacedDigit()
                 .foregroundStyle(Theme.gold)
             Text("北京时间 · 真实走时 · 车次约 45 秒自动刷新")
-                .font(.system(size: 9))
+                .font(.appSystem(size: 9))
                 .foregroundStyle(Theme.textMuted)
         }
     }
@@ -171,9 +171,9 @@ struct DirectionSwitch: View {
         } label: {
             HStack(spacing: 5) {
                 Text(title)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.appSystem(size: 14, weight: .semibold))
                 Text(sub)
-                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                    .font(.appSystem(size: 10, weight: .semibold, design: .monospaced))
                     .opacity(0.75)
             }
             .foregroundStyle(active ? Theme.goldSoft : Theme.textSecondary)
@@ -198,16 +198,16 @@ struct DirectionPanel: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(side.spacedTitle)
-                            .font(.system(size: 19, weight: .bold))
+                            .font(.appSystem(size: 19, weight: .bold))
                             .foregroundStyle(Theme.textPrimary)
                         Text(side.english)
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .font(.appSystem(size: 10, weight: .semibold, design: .monospaced))
                             .tracking(1.0)
                             .foregroundStyle(Theme.gold)
                     }
                     Spacer(minLength: 4)
                     Text(String(format: "%02d 列", rows.count))
-                        .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                        .font(.appSystem(size: 13, weight: .semibold, design: .monospaced))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -218,7 +218,7 @@ struct DirectionPanel: View {
                     Text("站台").frame(width: 42, alignment: .center)
                     Text("状态").frame(width: 48, alignment: .trailing)
                 }
-                .font(.system(size: 10, weight: .medium))
+                .font(.appSystem(size: 10, weight: .medium))
                 .foregroundStyle(Theme.textMuted)
 
                 Rectangle()
@@ -228,10 +228,10 @@ struct DirectionPanel: View {
                 if slice.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("未来 1 小时内暂无\(side.title)检票或候车车次")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.appSystem(size: 14, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                         Text("当天也没有可补充的\(side.title)后续车次；严格按计划开点筛选，不是当天全部车次。")
-                            .font(.system(size: 11))
+                            .font(.appSystem(size: 11))
                             .foregroundStyle(Theme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -255,7 +255,7 @@ struct DirectionPanel: View {
                     .frame(height: 1)
 
                 Text(BoardRules.pagerText(totalRows: rows.count, elapsedMs: elapsedMs))
-                    .font(.system(size: 11, design: .monospaced))
+                    .font(.appSystem(size: 11, design: .monospaced))
                     .monospacedDigit()
                     .foregroundStyle(rows.count > BoardRules.pageSize ? Theme.gold : Theme.textMuted)
                     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -271,12 +271,12 @@ struct BoardRowView: View {
         HStack(spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 1) {
                 Text(BoardRules.minuteLabel(row.effectiveDepartureMinute))
-                    .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                    .font(.appSystem(size: 15, weight: .semibold, design: .monospaced))
                     .monospacedDigit()
                     .foregroundStyle(Theme.gold)
                 if row.train.departsNextDay {
                     Text("次日")
-                        .font(.system(size: 8, weight: .semibold))
+                        .font(.appSystem(size: 8, weight: .semibold))
                         .foregroundStyle(Theme.gold)
                 }
             }
@@ -285,21 +285,21 @@ struct BoardRowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
                     Text(row.train.trainNo)
-                        .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                        .font(.appSystem(size: 13, weight: .semibold, design: .monospaced))
                         .foregroundStyle(Theme.textPrimary)
                     Text(row.train.type.isEmpty ? "—" : row.train.type)
-                        .font(.system(size: 10))
+                        .font(.appSystem(size: 10))
                         .foregroundStyle(Theme.goldSoft)
                 }
                 Text("\(originText) → \(destinationText)")
-                    .font(.system(size: 11))
+                    .font(.appSystem(size: 11))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(platformText)
-                .font(.system(size: 12, weight: .medium, design: .monospaced))
+                .font(.appSystem(size: 12, weight: .medium, design: .monospaced))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 42, alignment: .center)
 

@@ -48,7 +48,7 @@ struct StationInfoView: View {
                 }
 
                 Text("车次来自 12306 微信小程序「车站大屏」接口的非官方代理；状态仅按计划时刻与北京时间本地推断，不代表官方检票、正晚点或实时运行状态；接口缺失字段显示「—」。")
-                    .font(.system(size: 11))
+                    .font(.appSystem(size: 11))
                     .foregroundStyle(Theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
@@ -84,20 +84,20 @@ struct StationIdentityCard: View {
                 SealBox(text: String((station.city.isEmpty ? station.name : station.city).prefix(1)))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(station.full)
-                        .font(.system(size: 21, weight: .bold))
+                        .font(.appSystem(size: 21, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
                     Text("\(station.en) · \(station.code) · \(station.bureau)")
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .font(.appSystem(size: 11, weight: .medium, design: .monospaced))
                         .foregroundStyle(Theme.textSecondary)
                         .lineLimit(2)
                 }
                 Spacer(minLength: 4)
                 VStack(alignment: .trailing, spacing: 3) {
                     Text(BoardRules.bjLongDate(store.now))
-                        .font(.system(size: 11))
+                        .font(.appSystem(size: 11))
                         .foregroundStyle(Theme.textSecondary)
                     Text(station.id)
-                        .font(.system(size: 10, design: .monospaced))
+                        .font(.appSystem(size: 10, design: .monospaced))
                         .foregroundStyle(Theme.textMuted)
                 }
             }
@@ -128,10 +128,10 @@ struct StatsStrip: View {
     private func stat(_ title: String, _ value: Int, strong: Bool = false, muted: Bool = false) -> some View {
         HStack(spacing: 5) {
             Text(title)
-                .font(.system(size: 11))
+                .font(.appSystem(size: 11))
                 .foregroundStyle(muted ? Theme.textMuted : Theme.textSecondary)
             Text(String(value))
-                .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                .font(.appSystem(size: 13, weight: .semibold, design: .monospaced))
                 .monospacedDigit()
                 .foregroundStyle(strong ? Theme.gold : Theme.textPrimary)
         }
@@ -156,20 +156,20 @@ struct InfoFilterBar: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.appSystem(size: 13, weight: .medium))
                     .foregroundStyle(Theme.textMuted)
                 TextField("搜索车次 / 始发 / 终到 / 类型 / 站台", text: $store.infoQuery)
                     .textFieldStyle(.plain)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .foregroundStyle(Theme.textPrimary)
-                    .font(.system(size: 14))
+                    .font(.appSystem(size: 14))
                 if !store.infoQuery.isEmpty {
                     Button {
                         store.infoQuery = ""
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.appSystem(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.goldSoft)
                             .frame(width: 26, height: 26)
                             .contentShape(Circle())
@@ -238,7 +238,7 @@ struct TrainColumnHeader: View {
             Text("检票口").frame(width: 50, alignment: .center)
             Text("状态").frame(width: 82, alignment: .trailing)
         }
-        .font(.system(size: 11, weight: .medium))
+        .font(.appSystem(size: 11, weight: .medium))
         .foregroundStyle(Theme.textMuted)
         .padding(.horizontal, 10)
     }
@@ -268,7 +268,7 @@ struct TrainRowView: View {
         Panel(padding: 10) {
             HStack(spacing: 10) {
                 Text(train.trainNo)
-                    .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                    .font(.appSystem(size: 15, weight: .semibold, design: .monospaced))
                     .foregroundStyle(Theme.gold)
                     .lineLimit(1)
                     .frame(width: 78, alignment: .leading)
@@ -279,42 +279,42 @@ struct TrainRowView: View {
                 HStack(spacing: 5) {
                     Text(originText)
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.appSystem(size: 10, weight: .bold))
                         .foregroundStyle(Theme.textMuted)
                     Text(destinationText)
                     ScopeTag(train: train)
                 }
-                .font(.system(size: 13))
+                .font(.appSystem(size: 13))
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text(timeText(train.arrive))
-                    .font(.system(size: 13, design: .monospaced))
+                    .font(.appSystem(size: 13, design: .monospaced))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textPrimary)
                     .frame(width: 54, alignment: .trailing)
 
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text(timeText(train.depart))
-                        .font(.system(size: 13, design: .monospaced))
+                        .font(.appSystem(size: 13, design: .monospaced))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                     if train.departsNextDay {
                         Text("次日")
-                            .font(.system(size: 9, weight: .semibold))
+                            .font(.appSystem(size: 9, weight: .semibold))
                             .foregroundStyle(Theme.gold)
                     }
                 }
                 .frame(width: 66, alignment: .trailing)
 
                 Text(platformText)
-                    .font(.system(size: 13, weight: .medium, design: .monospaced))
+                    .font(.appSystem(size: 13, weight: .medium, design: .monospaced))
                     .foregroundStyle(Theme.textPrimary)
                     .frame(width: 48, alignment: .center)
 
                 Text("—")
-                    .font(.system(size: 13, design: .monospaced))
+                    .font(.appSystem(size: 13, design: .monospaced))
                     .foregroundStyle(Theme.textMuted)
                     .frame(width: 50, alignment: .center)
 
@@ -331,7 +331,7 @@ struct TrainRowView: View {
             VStack(alignment: .leading, spacing: 7) {
                 HStack(spacing: 6) {
                     Text(train.trainNo)
-                        .font(.system(size: 16, weight: .semibold, design: .monospaced))
+                        .font(.appSystem(size: 16, weight: .semibold, design: .monospaced))
                         .foregroundStyle(Theme.gold)
                     TypeBadge(text: train.type)
                     ScopeTag(train: train)
@@ -342,11 +342,11 @@ struct TrainRowView: View {
                 HStack(spacing: 5) {
                     Text(originText)
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.appSystem(size: 10, weight: .bold))
                         .foregroundStyle(Theme.textMuted)
                     Text(destinationText)
                 }
-                .font(.system(size: 14, weight: .medium))
+                .font(.appSystem(size: 14, weight: .medium))
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
 

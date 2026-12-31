@@ -308,6 +308,21 @@ final class RailTimetableStore: ObservableObject {
 
     // MARK: 缩放 / 平移 / 跟随
 
+    /// 「设置 → 各板块独立重置」：恢复默认线路 / 缩放 / 跟随 / 晚点 / 虚拟时钟并写回存档。
+    func resetToDefaults() {
+        lineName = "京沪高速线"
+        selected = nil
+        zoom = 1
+        follow = true
+        cx = nil
+        cy = nil
+        delays = [:]
+        clock = DemoClock.newClock()
+        now = Date()
+        normalizeSelection()
+        persist()
+    }
+
     func zoomIn() {
         setZoomKeepingCenter(zoom * 1.5)
     }

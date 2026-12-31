@@ -179,11 +179,11 @@ struct SplashIntroView: View {
 
             VStack(alignment: .leading, spacing: 3 * s) {
                 Text("RAIL // 550W")
-                    .font(.system(size: 14 * s, weight: .semibold, design: .monospaced))
+                    .font(.appSystem(size: 14 * s, weight: .semibold, design: .monospaced))
                     .tracking(1.2 * s)
                     .foregroundStyle(cream)
                 Text("中国铁路 · 站务推演")
-                    .font(.system(size: 10.5 * s, weight: .regular))
+                    .font(.appSystem(size: 10.5 * s, weight: .regular))
                     .tracking(1.6 * s)
                     .foregroundStyle(warmGray)
             }
@@ -196,7 +196,7 @@ struct SplashIntroView: View {
             Button(action: fadeOutAndFinish) {
                 HStack(spacing: 7 * s) {
                     Text("跳过片头")
-                        .font(.system(size: 14 * s, weight: .semibold))
+                        .font(.appSystem(size: 14 * s, weight: .semibold))
                         .tracking(1.2 * s)
                         .foregroundStyle(cream)
                     ZStack {
@@ -211,7 +211,7 @@ struct SplashIntroView: View {
                         RoundedRectangle(cornerRadius: 4.5, style: .continuous)
                             .stroke(goldLight.opacity(0.48), lineWidth: 0.8)
                         Image(systemName: "arrow.up.right")
-                            .font(.system(size: 10.5 * s, weight: .bold))
+                            .font(.appSystem(size: 10.5 * s, weight: .bold))
                             .foregroundStyle(goldBright)
                     }
                     .frame(width: 21 * s, height: 21 * s)
@@ -256,7 +256,7 @@ struct SplashIntroView: View {
             // 小字：550W —— 站务推演中枢
             HStack(spacing: 8 * s) {
                 Text("550W")
-                    .font(.system(size: 12.5 * s, weight: .semibold, design: .monospaced))
+                    .font(.appSystem(size: 12.5 * s, weight: .semibold, design: .monospaced))
                     .tracking(1.6 * s)
                     .foregroundStyle(goldMid)
                 Rectangle()
@@ -269,7 +269,7 @@ struct SplashIntroView: View {
                     )
                     .frame(width: 40 * s, height: 1)
                 Text("站务推演中枢")
-                    .font(.system(size: 12.5 * s, weight: .medium))
+                    .font(.appSystem(size: 12.5 * s, weight: .medium))
                     .tracking(2.6 * s)
                     .padding(.leading, 2.6 * s)
                     .foregroundStyle(goldLight.opacity(0.92))
@@ -281,10 +281,10 @@ struct SplashIntroView: View {
             // 超大号暖金金属渐变字 550W（W 略小并基线对齐）
             HStack(alignment: .lastTextBaseline, spacing: 2 * s) {
                 Text("550")
-                    .font(.system(size: 96 * s, weight: .heavy))
+                    .font(.appSystem(size: 96 * s, weight: .heavy))
                     .tracking(-2.5 * s)
                 Text("W")
-                    .font(.system(size: 58 * s, weight: .heavy))
+                    .font(.appSystem(size: 58 * s, weight: .heavy))
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -305,7 +305,7 @@ struct SplashIntroView: View {
 
             // 粗体暖白大字：站务推演
             Text("站务推演")
-                .font(.system(size: 54 * s, weight: .heavy))
+                .font(.appSystem(size: 54 * s, weight: .heavy))
                 .tracking(11 * s)
                 .padding(.leading, 11 * s) // 补偿字距在末字后留下的空白，保持视觉居中
                 .foregroundStyle(
@@ -323,7 +323,7 @@ struct SplashIntroView: View {
             HStack(spacing: 10 * s) {
                 subtitleLine(s: s, leading: true)
                 Text("中国铁路 · 车站信息屏")
-                    .font(.system(size: 15 * s, weight: .medium))
+                    .font(.appSystem(size: 15 * s, weight: .medium))
                     .tracking(3.4 * s)
                     .padding(.leading, 3.4 * s)
                     .foregroundStyle(cream.opacity(0.92))
@@ -372,7 +372,7 @@ struct SplashIntroView: View {
             .frame(height: 3.5)
 
             Text("非官方原创概念片头 · 与影片出品方及铁路部门无关")
-                .font(.system(size: 10.5 * s, weight: .regular))
+                .font(.appSystem(size: 10.5 * s, weight: .regular))
                 .tracking(1.4 * s)
                 .padding(.leading, 1.4 * s)
                 .foregroundStyle(warmGray)

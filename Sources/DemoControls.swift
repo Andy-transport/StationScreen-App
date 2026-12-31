@@ -21,7 +21,7 @@ struct DemoStationSwitch: View {
                     onSelect(station.id)
                 } label: {
                     Text(station.name)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.appSystem(size: 12, weight: .semibold))
                         .foregroundStyle(active ? Theme.goldSoft : Theme.textSecondary)
                         .padding(.horizontal, 11)
                         .padding(.vertical, 7)
@@ -51,17 +51,17 @@ struct VirtualClockBar: View {
                 HStack(alignment: .center, spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(DemoClock.dateAndWeekday(nowMs))
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.appSystem(size: 11, weight: .medium))
                             .foregroundStyle(Theme.textSecondary)
                         Text(DemoClock.clockText(nowMs, seconds: true))
-                            .font(.system(size: 26, weight: .bold, design: .monospaced))
+                            .font(.appSystem(size: 26, weight: .bold, design: .monospaced))
                             .monospacedDigit()
                             .foregroundStyle(Theme.gold)
                     }
                     Spacer(minLength: 4)
                     Button(action: onToggle) {
                         Image(systemName: clock.running ? "pause.fill" : "play.fill")
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.appSystem(size: 14, weight: .bold))
                             .foregroundStyle(Theme.goldSoft)
                             .frame(width: 40, height: 40)
                             .contentShape(Circle())
@@ -80,10 +80,10 @@ struct VirtualClockBar: View {
                     } label: {
                         HStack(spacing: 4) {
                             Text("\(speedLabel(clock.speed))×")
-                                .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                                .font(.appSystem(size: 13, weight: .semibold, design: .monospaced))
                                 .monospacedDigit()
                             Image(systemName: "chevron.down")
-                                .font(.system(size: 9, weight: .bold))
+                                .font(.appSystem(size: 9, weight: .bold))
                         }
                         .foregroundStyle(Theme.goldSoft)
                         .padding(.horizontal, 11)
@@ -100,7 +100,7 @@ struct VirtualClockBar: View {
                             .fill(clock.running ? Theme.green : Theme.gray)
                             .frame(width: 7, height: 7)
                         Text(clock.running ? "\(speedLabel(clock.speed))× 推演" : "已暂停")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.appSystem(size: 11, weight: .semibold))
                             .foregroundStyle(Theme.textSecondary)
                     }
                     Spacer(minLength: 4)
@@ -113,7 +113,7 @@ struct VirtualClockBar: View {
                         onJump(comps.hour ?? 0, comps.minute ?? 0)
                     } label: {
                         Text("跳转")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.appSystem(size: 12, weight: .semibold))
                             .foregroundStyle(Theme.goldSoft)
                             .padding(.horizontal, 11)
                             .padding(.vertical, 6)
@@ -153,7 +153,7 @@ struct DemoSegmentedControl<Value: Hashable>: View {
                     onSelect(option.value)
                 } label: {
                     Text(option.label)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.appSystem(size: 12, weight: .semibold))
                         .foregroundStyle(active ? Theme.goldSoft : Theme.textSecondary)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
@@ -180,7 +180,7 @@ struct DemoRouteTabs: View {
                         onSelect(route.id)
                     } label: {
                         Text(route.name)
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.appSystem(size: 12, weight: .semibold))
                             .foregroundStyle(active ? Theme.goldSoft : Theme.textSecondary)
                             .padding(.horizontal, 11)
                             .padding(.vertical, 7)
@@ -200,7 +200,7 @@ struct DemoStatusPill: View {
 
     var body: some View {
         Text(status.label)
-            .font(.system(size: 11, weight: .semibold))
+            .font(.appSystem(size: 11, weight: .semibold))
             .foregroundStyle(status.color.color)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
@@ -218,10 +218,10 @@ struct DemoKV: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(.system(size: 10))
+                .font(.appSystem(size: 10))
                 .foregroundStyle(Theme.textMuted)
             Text(value)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.appSystem(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -238,7 +238,7 @@ struct DemoDelayActions: View {
         HStack(spacing: 8) {
             Button(action: onDelay) {
                 Text("模拟晚点 +10 分")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.appSystem(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.goldSoft)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 7)
@@ -248,7 +248,7 @@ struct DemoDelayActions: View {
 
             Button(action: onClear) {
                 Text("恢复正点")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.appSystem(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.goldSoft)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 7)
@@ -274,7 +274,7 @@ struct DemoLegend: View {
         HStack(spacing: 4) {
             Circle().fill(color).frame(width: 6, height: 6)
             Text(title)
-                .font(.system(size: 10))
+                .font(.appSystem(size: 10))
                 .foregroundStyle(Theme.textSecondary)
         }
     }

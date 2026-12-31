@@ -1,12 +1,18 @@
-# StationScreen-App（车站信息屏）
+# 知轨（StationScreen-App）
 
-纯原生 **SwiftUI（iOS 17+，XcodeGen，零 WebView）** 的铁路车站旅客信息屏客户端，复刻 `http://39.106.52.177:4310/` 的「01 车站信息」「02 车站大屏」「03 运行时刻」「04 列车位置」四大板块（03 为全国铁路运行图，04 为本地演示推演，见下文）。
+知轨（StationScreen-App）是纯原生 **SwiftUI（iOS 17+，XcodeGen，零 WebView）** 的铁路旅客信息客户端，复刻 `http://39.106.52.177:4310/` 的「01 车站信息」「02 车站大屏」「03 运行时刻」「04 列车位置」「05 列车预警」五大板块（03 为全国铁路运行图，04 为本地演示推演，05 为离线估算 + 本机定位预警，见下文），并提供底栏「设置」与 11 套主题配色。
+
+> **版权**
+> 知轨 版权所有
+> Copyright © 2026-2027 RailMind. All rights reserved.
+
 
 > **合规与免责声明**
 > - **仅限个人侧载使用**，请勿直接提交 App Store。
 > - 车次数据来自 **12306 微信小程序「车站大屏」接口的非官方代理**（`http://39.106.52.177:4310`），**不是铁路官方授权实时数据**，不提供正晚点、检票口或实时运行状态，接口缺失字段显示「—」。
 > - 车站大屏的「上行 / 下行」按车次号末位数字奇偶推断（偶数为上行、奇数为下行）；「检票 / 候车 / 后续」按计划开点与北京时间本地推断，均非官方调度或检票状态，仅供参考。
 > - 本仓库只含原创图形资源（`AppIcon-1024.png` 为脚本绘制的黑曜石 + 暖金车站信息屏图标），不含任何铁路机构标识或版权素材。
+> - App 显示名称自 v1.0.7 起为「知轨」，Bundle ID 仍为 `com.andy.stationscreenapp`（可覆盖安装）。
 > - 本项目为独立个人项目，与国铁集团、12306 官方无任何关联。
 
 ## 功能（v1）
@@ -69,6 +75,25 @@
   - **卫星底图**（`SatelliteTileMap.swift`）：纯原生 TileMap，按 Web Mercator 拉取公开 HTTPS `Esri World Imagery` 瓦片（`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}`，`URLSession` + `NSCache` 内存缓存），支持拖动平移、双指捏合缩放、`＋` / `－` / `全览` 按钮；叠加近似演示坐标站点、站点间直线示意与实时列车标记，显式保留 Esri 署名 `Tiles © Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community`；ATS 默认允许 HTTPS，无需定位权限。
   - 本线列车列表（有实时位置的排前）、`POSITION · 当前推断` 详情卡（状态、当前阶段、所在区间、检票口 / 站台）、`模拟晚点 +10 分` / `恢复正点`、本地推演免责说明。
 
+### 05 列车预警（v1.0.7，对齐网页端 `#/alerts`）
+
+- **运行时拉取 + 本地缓存**：不把 `rail_data.js`（约 3.4 MB）或 `rail_geo_data.js`（约 1.66 MB）塞进 IPA。05 复用 03 的 `RailDataRepository`（`Caches/rail_data.js`），新增 `RailGeoRepository`（`Sources/RailGeoRepository.swift`）运行时直拉 `http://39.106.52.177:4310/site/rail_geo_data.js`，只解析 `RAIL_GEO_META` 与 `RAIL_STATION_GEO`（2214 条 `[lat, lon]`），缓存到 `Caches/rail_geo_data.js`；支持手动刷新「刷新站坐标 / 刷新线路」、失败保留旧缓存并提示；设置页可查看两个离线包的大小、版本、构建时间并手动刷新。
+- **本机坐标（设备软件定位）**：原生 `CoreLocation`（`CLLocationManager`），仅在用户主动点击「获取软件定位」后请求 `WhenInUse` 授权并定位一次（12 秒超时）；坐标只存内存，离开 05（未开启后台监测时）或点「清除定位」立即清空，不写入任何存档、不上传服务器。状态：未定位 / 定位中… / 已定位（5 位小数、`约 ±N 米`、取得时间（北京时间）、定位来源）/ 授权被拒绝 / 定位超时 / 设备暂不可用 / 定位失败。
+- **后台预警监测（原生能力）**：默认关闭的「后台预警监测」开关；开启时请求「使用期间」定位授权与 `UNUserNotificationCenter` 本地通知授权，由系统持续定位（`UIBackgroundModes: location`，不申请「始终允许」、不接入私有 SDK、不保证锁屏 / 灵动岛展示），阈值内出现命中列车时发本地通知（标题「知轨 · 列车预警 · 距你 ≤ X km」）；拒绝通知仍可监测但无通知，拒绝定位不会启动。
+- **预警阈值**：预设 `1 / 5 / 10 / 20 km`，自定义 `0.5–100 km`（步长 `0.5`），空值 / 非数字 / 越界 / 非步长均给出与网页一致的校验与钳制提示；只把 `warnKm` 持久化到 `UserDefaults`（`stationscreen.alerts.warnKm`），默认 5 km，不存坐标。
+- **预警引擎**（`Sources/RailGeoModels.swift`，对照 `geo_satellite_model.js` 与 `app.js`）：
+  - `geoLineEstimatedCoords`：已知 OSM 坐标 / 两已知站间按站序线性插值 / 首尾沿最近两个已知站方向外推 / 仅 1 个已知坐标的线路贴靠该点（anchor）/ 整线无已知坐标或外推越界记 missing，并累计 `stats{known, interpolate, extrapolate, anchor, estimated, missing}` 与可画 `runs`。
+  - `geoLocateTrainAt`：`[-1440, 0, 1440, 2880]` 分钟跨日容差、北京时间 UTC+8；停站取站坐标，运行段两端坐标齐备才按计划时分线性插值（估算方法 known / interpolate / extrapolate / anchor / mixed）。
+  - haversine（R = 6371.0088）直线距离筛选 `distanceKm ≤ warnKm + 1e-9`，同车次号去重保留最近，按线路分组（组按最近距离升序、同距按线名，首组标「最近铁路 · 优先展示」）。
+  - **未定位空态**：`ALERT LIST · WAITING FOR LOCATION` / `尚未定位，暂无预警结果` / `00` + 10 项统计网格（扫描线路、车次（去重显示）显示实际值，其余 `—`，最近 `—（未定位）`）。
+  - **无命中空态**：`阈值 X km 内暂无预警列车` + 扫描统计句 + 最近可估算车次说明；**命中列表**：`距你 ≤ X km 的在途估算列车` + 按线路分组 + 9 项 KV 卡片（机车 / 车底 `—`、配属 `—`、估算速度、估算里程、路线、估算坐标 DMS+估算方法（非实测）、区间、计划时刻、停站状态）+ `估算 · 非实时` 徽章 + 北京时间；点卡片可在卫星图聚焦该车次。
+- **预警卫星图 · 估算位置**（`Sources/AlertsSatelliteMap.swift`）：复用 04 的 `SatelliteTileMap.swift`（Esri World Imagery 瓦片层 `TileLoader` / `SatelliteTilesLayer`，保留署名、离线明示降级）；叠加全国铁路线虚拟示意（按站序连站 + 站序估算补全）、用户定位点、haversine 阈值圆（72 点球面圆）、命中列车点与估算区间连线、无命中时的空心最近点；支持单指拖动、双指缩放、`＋` / `－` / `全览`；每秒只刷新覆盖层且不重置用户视图；未定位时不画用户点与任何列车。
+- **诚实边界脚注**：完整保留网页 7 条诚实边界（第 ⑤ 条按 iOS 原生能力如实说明后台监测与本地通知，不发送远程推送）。
+- **设置页（底栏第 6 格）**：Apple `Form(.insetGrouped)` 质感——11 套主题配色可视化色块网格、「界面字号」0.9–1.3× 全局缩放、「减少动效」、发车提醒提示音档位、预警阈值与后台监测摘要（点击跳到 05）、`rail_data.js` / `rail_geo_data.js` 缓存状态与大小 / 版本 / 刷新、5 个板块各自独立的二次确认重置、关于与数据边界（含版权说明）。
+- **11 套主题配色**（`Sources/ThemeManager.swift`，全 App 实时生效，持久化到 `UserDefaults` 键 `stationscreen.theme`）：跟随系统（默认）/ 彩色 / 新年红金 / 浅色 / 深色 / 随站（旧）/ 丰台金黄 `#D4A017` / 冰城青蓝 `#38BDF8` / 铁路蓝 `#2563EB` / 夜间暗红 `#B91C1C` / 京张绿 `#22C55E`；站色：北京丰台 = 金黄、哈尔滨 = 冰城青蓝，其余车站按名称固定取铁路蓝 / 夜间暗红 / 京张绿之一；「新年红金」为独立节庆主题，顶部可显示细窄新年祝福条。
+- **6 格紧凑液态玻璃底栏**（`RootView.swift`）：信息 / 大屏 / 时刻 / 位置 / 预警 / 设置，原生风格自定义底栏（复用 `LiquidGlass.swift` 的 `.liquidGlass(in:)`，不触碰 `GlassEffectContainer`），避免原生 `TabView` 在 iPhone 竖屏把第 6 项折进「更多」；已访问板块常驻保留状态。顶部齿轮按钮直达「设置」。
+- **版本与权限**：`project.yml` 升至 `1.0.7 (8)`，显示名改为 `知轨`（Bundle ID 保持 `com.andy.stationscreenapp`），新增 `NSLocationWhenInUseUsageDescription`（简体中文说明：坐标仅本机内存用于离线估算，不上传服务器）与 `UIBackgroundModes: [location]`。
+
 ### 车站切换与目录
 
 - 快捷车站按钮：**北京丰台**（默认）、**哈尔滨站** + 「全国车站」搜索选择器。
@@ -77,7 +102,12 @@
 
 ### 设置 / 关于面板
 
-- 外观（跟随系统 / 深色 / 浅色）、启动动画（550W 片头）开关、版本、Bundle ID、最低系统；自动刷新 45 秒 / 失败重试 12 秒 / 每页 14 条 · 20 秒翻页；当前服务器 `http://39.106.52.177:4310`；全国车站目录来源与数量；ATS 说明；`01 车站语音播报` 推算规则与云端音频说明；`03 运行时刻 · 全国铁路运行图` 数据来源 / 交互 / 虚拟时钟说明；免责声明。
+- 自 v1.0.7 起「设置」位于底栏第 6 格（`SettingsView.swift`，Apple `Form(.insetGrouped)` 质感），分区：
+  - **外观与配色**：11 套主题配色可视化色块网格（双色 / 三色圆点预览 + 选中高亮描边，实时切换）、界面字号滑块（0.9–1.3×）、减少动效开关、「新年红金」下可开关顶部新年祝福条、启动动画（550W 片头）开关。
+  - **广播与预警偏好**：发车提醒提示音档位（正常广播提示音 / 发车铃（仅前置）/ 关闭提示音，持久化 `stationscreen.voiceTone`）、预警阈值与后台监测摘要（点击跳到 05）。
+  - **离线数据与缓存**：`rail_data.js` 与 `rail_geo_data.js` 的缓存状态、大小、版本、构建时间与「刷新离线数据 / 刷新站坐标」。
+  - **各板块独立重置**：01 车站信息 / 02 车站大屏 / 03 运行时刻 / 04 列车位置 / 05 列车预警 各自独立重置（`confirmationDialog` 二次确认）。
+  - **关于与数据边界**：名称「知轨」、版本 `1.0.7 (8)`、Bundle ID、最低系统、各板块数据来源、Esri 署名、诚实边界与免责声明、**隐私政策**与**法律声明与许可证明**两个纯原生 SwiftUI 详情页入口（`Sources/LegalViews.swift`，零 WebView，随 11 套主题自适应）、居中版权说明「知轨 版权所有 / Copyright © 2026-2027 RailMind. All rights reserved.」。
 
 ### 不包含
 
@@ -139,14 +169,15 @@
 StationScreen-App/
 ├── project.yml                       # XcodeGen 工程定义（iOS 17.0+，无第三方依赖）
 ├── Sources/
-│   ├── StationScreenApp.swift        # @main App 入口（外观偏好 → preferredColorScheme，默认跟随系统）
-│   ├── RootView.swift                # 根视图、原生底部 TabView（信息 / 大屏 / 时刻 / 位置）、顶部栏、车站快捷切换、片头叠加
+│   ├── StationScreenApp.swift        # @main App 入口（ThemeManager → preferredColorScheme / 减少动效）
+│   ├── RootView.swift                # 根视图、6 格紧凑液态玻璃底栏（信息 / 大屏 / 时刻 / 位置 / 预警 / 设置）、顶部栏、新年祝福条、车站快捷切换、片头叠加
 │   ├── SplashIntroView.swift         # 「550W 站务推演」纯原生 SwiftUI 启动动画（Canvas 雷达环 + 进度条 + 跳过）
 │   ├── AppStore.swift                # 状态、45 秒自动刷新 / 12 秒重试、筛选、搜索、持久化
 │   ├── APIClient.swift               # /api/stations 与 /api/screen/trains 的 JSON 客户端
 │   ├── Models.swift                  # 宽松解码的数据模型（Station / Train / TrainsResponse…）
 │   ├── BoardRules.swift              # 北京时间、状态推断、方向奇偶、1 小时窗口、后续补足、翻页
-│   ├── Theme.swift                   # 自适应双主题配色（深色黑曜石+暖金 / 浅色暖象牙白+铜金）、外观选项与面板容器
+│   ├── Theme.swift                   # Theme 颜色实时取自 ThemeManager 调色板；面板容器与 Color(hex:) 工具
+│   ├── ThemeManager.swift            # 11 套主题配色 / 站色 / 字号缩放 / 减少动效 / 新年祝福条（UserDefaults 持久化）+ Font.appSystem
 │   ├── Components.swift              # 徽标、筛选胶囊、数据来源卡片等通用组件
 │   ├── StationInfoView.swift         # 01 车站信息
 │   ├── VoiceModel.swift              # 车站语音播报：本地推算模型（对照 voice_model.js）
@@ -163,8 +194,14 @@ StationScreen-App/
 │   ├── TimetableView.swift           # 03 运行时刻（全国运行图 Canvas + 手势 + 线路选择 Sheet + 已选列车详情卡）
 │   ├── DemoTimetableFallback.swift   # 03 离线回退：原 v1.0.4/v1.0.5 本地演示运行图（DemoData / DemoEngine）
 │   ├── PositionView.swift            # 04 列车位置（线路示意 Canvas + 详情卡 / 列表）
-│   ├── SatelliteTileMap.swift        # 04 卫星底图（原生 Esri 瓦片 + 叠加层 + 署名）
-│   └── SettingsView.swift            # 设置 / 关于面板
+│   ├── SatelliteTileMap.swift        # 04 卫星底图（原生 Esri 瓦片 + 叠加层 + 署名；TileLoader / SatelliteTilesLayer 供 05 复用）
+│   ├── RailGeoModels.swift           # 05 预警引擎：站序估算 / haversine / 球面阈值圆 / 在途定位 / 扫描 / 卫星场景 / rail_geo_data.js 解析
+│   ├── RailGeoRepository.swift       # 05 站坐标仓库：拉取 /site/rail_geo_data.js + Caches 缓存 + 离线包摘要
+│   ├── AlertsStore.swift             # 05 状态仓库：CoreLocation 一次定位 / 后台监测 / 阈值 / 每秒扫描 / 本地通知
+│   ├── AlertsView.swift              # 05 列车预警页面（本机坐标 / 后台预警通知 / 阈值 / 结果与统计 / 命中卡片 / 卫星图 / 诚实边界）
+│   ├── AlertsSatelliteMap.swift      # 05 预警卫星图（Esri 瓦片 + 全国铁路线虚拟示意 + 用户点 / 阈值圆 / 命中点 / 估算区间）
+│   ├── SettingsView.swift            # 设置与关于（底栏第 6 格：外观配色 / 字号动效 / 广播预警 / 离线缓存 / 独立重置 / 数据边界）
+│   └── LegalViews.swift              # 隐私政策与法律声明 / 许可证明（纯原生 SwiftUI Sheet）
 ├── Resources/
 │   └── Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png  # 原创图标
 ├── scripts/
@@ -186,18 +223,20 @@ xcodebuild -project StationScreen.xcodeproj -scheme StationScreen \
 
 ### GitHub Actions
 
-仓库自带 `.github/workflows/build-ipa.yml`（`workflow_dispatch` 或 push `main` 触发）：安装 XcodeGen → 检查无 WebView → 生成工程 → 校验 Info.plist 的 ATS 例外 → 编译未签名 `.app` → 打包 `StationScreen-App.ipa` → 校验 IPA 内容 → 上传 artifact `StationScreen-App-ipa`。
+仓库自带 `.github/workflows/build-ipa.yml`（`workflow_dispatch` 或 push `main` 触发）：安装 XcodeGen → 检查无 WebView → 生成工程 → 校验 Info.plist 的显示名（知轨）、ATS 例外与定位权限说明 → 编译未签名 `.app` → 打包 `StationScreen-App.ipa` → 校验 IPA 内容（版本 `1.0.7 (8)`、不含 `rail_data.js` / `rail_geo_data.js`）→ 上传 artifact `StationScreen-App-ipa`。
 
 ### 配置要点
 
 | 项 | 值 |
 | --- | --- |
 | Bundle ID | `com.andy.stationscreenapp` |
-| 显示名称 | 车站信息屏 |
-| 版本 | 1.0.6 (7) |
+| 显示名称 | 知轨 |
+| 版本 | 1.0.7 (8) |
 | 最低 iOS | 17.0 |
 | 设备 | iPhone + iPad（iPhone 支持竖屏与横屏） |
 | ATS | `NSAppTransportSecurity → NSExceptionDomains → 39.106.52.177 → NSExceptionAllowsInsecureHTTPLoads = true`（仅该 IP） |
+| 定位权限 | `NSLocationWhenInUseUsageDescription`（简体中文说明：坐标仅本机内存用于离线估算，不上传服务器） |
+| 后台模式 | `UIBackgroundModes: [location]`（仅「后台预警监测」开启时启用，不申请「始终允许」） |
 | 服务器 | `http://39.106.52.177:4310` |
 
 > iOS 17 起 ATS 默认阻止 IP 地址的 HTTP 连接；按 Apple 文档在 `NSExceptionDomains` 中加入具体 IP 并允许 HTTP 明文，即可仅对该 IP 放行。
@@ -207,3 +246,14 @@ xcodebuild -project StationScreen.xcodeproj -scheme StationScreen \
 - 仓库所在环境无 macOS / Xcode，未做本地编译运行测试；以 GitHub Actions 的 Xcode 编译结果为准。
 - 仅限个人侧载（未签名 `.ipa` 需自备签名工具安装）。
 - 车次数据完全依赖 `http://39.106.52.177:4310` 的可用性；断网 / 服务器异常时展示错误与重试提示。
+
+## 版本记录（节选）
+
+- `1.0.7 (8)`：新增 `05 列车预警`（离线估算 + 本机 CoreLocation 定位 + 后台预警本地通知 + 预警卫星图）；底栏扩为 6 格（信息 / 大屏 / 时刻 / 位置 / 预警 / 设置）；新增 11 套主题配色与专业设置页；App 显示名称改为「知轨」（Bundle ID 不变）。
+- `1.0.6 (7)`：03 运行时刻升级为全国铁路运行图（`rail_data.js` 运行时拉取 + 缓存 + 离线回退）。
+- `1.0.5 (6)`：01 车站语音播报。
+
+---
+
+知轨 版权所有
+Copyright © 2026-2027 RailMind. All rights reserved.

@@ -32,7 +32,7 @@ struct StationPickerView: View {
                         dismiss()
                     } label: {
                         Text("关闭")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.appSystem(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.goldSoft)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
@@ -51,7 +51,7 @@ struct StationPickerView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.appSystem(size: 13, weight: .medium))
                     .foregroundStyle(Theme.textMuted)
                 TextField("搜索站名 / 拼音 / 缩写 / 电报码 / 车站 id", text: $query)
                     .focused($searchFocused)
@@ -59,14 +59,14 @@ struct StationPickerView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .foregroundStyle(Theme.textPrimary)
-                    .font(.system(size: 14))
+                    .font(.appSystem(size: 14))
                     .submitLabel(.search)
                 if !query.isEmpty {
                     Button {
                         query = ""
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.appSystem(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.goldSoft)
                             .frame(width: 26, height: 26)
                             .contentShape(Circle())
@@ -80,7 +80,7 @@ struct StationPickerView: View {
             .liquidGlass(in: RoundedRectangle(cornerRadius: 13, style: .continuous), tone: .neutral)
 
             Text(directorySummary)
-                .font(.system(size: 11))
+                .font(.appSystem(size: 11))
                 .foregroundStyle(Theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -107,13 +107,13 @@ struct StationPickerView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text("快捷车站")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.appSystem(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.gold)
                 ForEach(store.quickStations) { station in
                     stationRow(station)
                 }
                 Text("输入站名、拼音、缩写（如 bjb）、电报码（如 VNP）或车站 id，搜索全国 \(store.directory.count) 站。列表最多显示 \(AppStore.stationSearchLimit) 条结果。")
-                    .font(.system(size: 12))
+                    .font(.appSystem(size: 12))
                     .foregroundStyle(Theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
@@ -129,13 +129,13 @@ struct StationPickerView: View {
             Spacer()
             VStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 22))
+                    .font(.appSystem(size: 22))
                     .foregroundStyle(Theme.textMuted)
                 Text("没有找到匹配的车站")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.appSystem(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                 Text("可试试站名汉字、全拼或电报码。")
-                    .font(.system(size: 12))
+                    .font(.appSystem(size: 12))
                     .foregroundStyle(Theme.textMuted)
             }
             Spacer()
@@ -162,10 +162,10 @@ struct StationPickerView: View {
                 SealBox(text: String((station.city.isEmpty ? station.name : station.city).prefix(1)), size: 34)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(station.name)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.appSystem(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Text("\(station.city) · \(station.code) · \(station.pinyin) · \(station.id)")
-                        .font(.system(size: 11, design: .monospaced))
+                        .font(.appSystem(size: 11, design: .monospaced))
                         .foregroundStyle(Theme.textSecondary)
                         .lineLimit(1)
                 }

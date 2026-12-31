@@ -227,7 +227,7 @@ struct DiagramCanvas: View {
         for t in layout.ticks {
             let x = CGFloat(layout.xAt(Double(t)))
             let text = Text(DemoData.minuteLabel(t))
-                .font(.system(size: tickFont, weight: .medium, design: .rounded))
+                .font(.appSystem(size: tickFont, weight: .medium, design: .rounded))
                 .foregroundColor(muted)
             context.draw(text, at: CGPoint(x: x, y: T - 21), anchor: .center)
         }
@@ -258,13 +258,13 @@ struct DiagramCanvas: View {
             context.stroke(dot, with: .color(accent), lineWidth: 1.3)
 
             let nameText = Text(station.name)
-                .font(.system(size: nameFont, weight: .medium))
+                .font(.appSystem(size: nameFont, weight: .medium))
                 .tracking(0.8)
                 .foregroundColor(ink)
             context.draw(nameText, at: CGPoint(x: L - 15, y: y - 1), anchor: .trailing)
             if !station.sub.isEmpty {
                 let subText = Text(station.sub)
-                    .font(.system(size: subFont))
+                    .font(.appSystem(size: subFont))
                     .foregroundColor(muted)
                 context.draw(subText, at: CGPoint(x: L - 15, y: y + 15), anchor: .trailing)
             }
@@ -311,7 +311,7 @@ struct DiagramCanvas: View {
                 inner.stroke(box, with: .color(line.color.opacity(line.selected ? 0.65 : 0.22)), lineWidth: 1)
                 let tagFont = scaledFont(10.3, min: 9.5)
                 let tag = Text(line.train.id)
-                    .font(.system(size: tagFont, weight: .semibold, design: .monospaced))
+                    .font(.appSystem(size: tagFont, weight: .semibold, design: .monospaced))
                     .foregroundColor(line.color)
                 inner.draw(tag, at: CGPoint(x: rect.minX + 6, y: rect.midY + 0.5), anchor: .leading)
             }
@@ -339,14 +339,14 @@ struct DiagramCanvas: View {
             let rect = CGRect(x: bx, y: 4, width: bw, height: bh)
             context.fill(Path(roundedRect: rect, cornerRadius: 3), with: .color(accent.opacity(0.95)))
             let badgeText = Text(DemoData.minuteLabel(Int(layout.nowMin.rounded(.down))))
-                .font(.system(size: scaledFont(11, min: 10), weight: .bold, design: .monospaced))
+                .font(.appSystem(size: scaledFont(11, min: 10), weight: .bold, design: .monospaced))
                 .foregroundColor(Theme.background)
             context.draw(badgeText, at: CGPoint(x: rect.midX, y: rect.midY), anchor: .center)
         }
 
         // 6. 底部说明
         let foot = Text("横轴 = 时间（从左到右） · 每一条斜线 = 一趟列车 · 横段 = 停站 · 竖虚线 = 当前推演时刻")
-            .font(.system(size: scaledFont(9, min: 8)))
+            .font(.appSystem(size: scaledFont(9, min: 8)))
             .foregroundColor(muted)
         context.draw(foot, at: CGPoint(x: L, y: H - 9), anchor: .leading)
     }
@@ -400,28 +400,28 @@ struct TimetableDetailCard: View {
         Panel(padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("SELECTED SERVICE · 已选列车")
-                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                    .font(.appSystem(size: 10, weight: .semibold, design: .monospaced))
                     .tracking(1.0)
                     .foregroundStyle(Theme.gold)
 
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(train.number)
-                        .font(.system(size: 30, weight: .bold, design: .monospaced))
+                        .font(.appSystem(size: 30, weight: .bold, design: .monospaced))
                         .foregroundStyle(Theme.gold)
                     Text("\(train.type) · \(train.directionLabel)")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.appSystem(size: 12, weight: .medium))
                         .foregroundStyle(Theme.textSecondary)
                 }
 
                 HStack(spacing: 6) {
                     Text(train.origin)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.appSystem(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.appSystem(size: 11, weight: .bold))
                         .foregroundStyle(Theme.gold)
                     Text(train.destination)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.appSystem(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                 }
 
@@ -443,7 +443,7 @@ struct TimetableDetailCard: View {
                     DemoStatusPill(status: status)
                     if delay > 0 {
                         Text("推演晚点 +\(delay) 分")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.appSystem(size: 11, weight: .semibold))
                             .foregroundStyle(Theme.orange)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
@@ -487,11 +487,11 @@ struct TimetableDetailCard: View {
                 .fill(isNow ? Theme.gold : Theme.textMuted.opacity(0.55))
                 .frame(width: 6, height: 6)
             Text(stop.station)
-                .font(.system(size: 12, weight: isNow ? .bold : .regular))
+                .font(.appSystem(size: 12, weight: isNow ? .bold : .regular))
                 .foregroundStyle(isNow ? Theme.goldSoft : Theme.textPrimary)
             Spacer(minLength: 6)
             Text(label)
-                .font(.system(size: 11, weight: .medium, design: .monospaced))
+                .font(.appSystem(size: 11, weight: .medium, design: .monospaced))
                 .monospacedDigit()
                 .foregroundStyle(isNow ? Theme.goldSoft : Theme.textSecondary)
         }
@@ -529,7 +529,7 @@ struct DemoTimetableFallbackView: View {
             detailSection
 
             Text("运行线为本地演示推演时刻（非真实车次时刻），不代表真实车次时刻。点击「模拟晚点」只改动本板块的当前副本。")
-                .font(.system(size: 11))
+                .font(.appSystem(size: 11))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -558,12 +558,12 @@ struct DemoTimetableFallbackView: View {
                 model.setRoute(id)
             }
             Text(model.route.note)
-                .font(.system(size: 11))
+                .font(.appSystem(size: 11))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Text("视图缩放")
-                    .font(.system(size: 10))
+                    .font(.appSystem(size: 10))
                     .foregroundStyle(Theme.textMuted)
                 Spacer(minLength: 6)
                 DemoSegmentedControl(
@@ -661,7 +661,7 @@ struct DemoTimetableFallbackView: View {
                                     .fill(dot)
                                     .frame(width: 7, height: 7)
                                 Text("\(train.number) · \(train.directionLabel)")
-                                    .font(.system(size: 11, weight: .semibold))
+                                    .font(.appSystem(size: 11, weight: .semibold))
                                     .foregroundStyle(active ? Theme.goldSoft : Theme.textSecondary)
                             }
                             .padding(.horizontal, 9)
@@ -674,7 +674,7 @@ struct DemoTimetableFallbackView: View {
                 .padding(.vertical, 1)
             }
             Text("点线或标签选中 · 该板内高亮")
-                .font(.system(size: 10))
+                .font(.appSystem(size: 10))
                 .foregroundStyle(Theme.textMuted)
         }
     }
@@ -696,11 +696,11 @@ struct DemoTimetableFallbackView: View {
             Panel(padding: 14) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("SELECTED SERVICE · 已选列车")
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .font(.appSystem(size: 10, weight: .semibold, design: .monospaced))
                         .tracking(1.0)
                         .foregroundStyle(Theme.gold)
                     Text("点击运行图中的一条线，或点击下方车次标签。这里会显示它的到开时刻、停站和推演状态。")
-                        .font(.system(size: 12))
+                        .font(.appSystem(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
