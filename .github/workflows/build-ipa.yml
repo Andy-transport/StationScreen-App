@@ -45,7 +45,10 @@ jobs:
           exc = ats.get("NSExceptionDomains", {})
           assert "39.106.52.177" in exc, f"ATS exception missing: {exc}"
           assert exc["39.106.52.177"].get("NSExceptionAllowsInsecureHTTPLoads") is True
-          assert info.get("CFBundleDisplayName") == "车站信息屏", info.get("CFBundleDisplayName")
+          assert info.get("CFBundleDisplayName") == "知轨", info.get("CFBundleDisplayName")
+          assert info.get("CFBundleShortVersionString") == "1.0.7", info.get("CFBundleShortVersionString")
+          assert info.get("CFBundleVersion") == "8", info.get("CFBundleVersion")
+          assert info.get("NSLocationWhenInUseUsageDescription"), "NSLocationWhenInUseUsageDescription missing"
           print("Info.plist ATS OK:", exc)
           PY
 
@@ -91,8 +94,13 @@ jobs:
           ats = info.get("NSAppTransportSecurity", {})
           print("ATS:", ats)
           assert info.get("CFBundleIdentifier") == "com.andy.stationscreenapp"
-          assert info.get("CFBundleDisplayName") == "车站信息屏"
+          assert info.get("CFBundleDisplayName") == "知轨", info.get("CFBundleDisplayName")
+          assert info.get("CFBundleShortVersionString") == "1.0.7"
+          assert info.get("CFBundleVersion") == "8"
           assert info.get("MinimumOSVersion") == "17.0"
+          assert info.get("NSLocationWhenInUseUsageDescription"), "NSLocationWhenInUseUsageDescription missing"
+          assert "location" in (info.get("UIBackgroundModes") or []), "UIBackgroundModes location missing"
+          assert not any(n.endswith("rail_data.js") or n.endswith("rail_geo_data.js") for n in names), "offline js bundled in IPA"
           assert ats.get("NSExceptionDomains", {}).get("39.106.52.177", {}).get("NSExceptionAllowsInsecureHTTPLoads") is True
           assert any(n.endswith("/Assets.car") for n in names), "Assets.car missing"
           assert any("AppIcon" in n for n in names), "AppIcon missing"
