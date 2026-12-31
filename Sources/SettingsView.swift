@@ -2,7 +2,7 @@ import SwiftUI
 import Combine
 import UIKit
 
-// MARK: - 设置与关于（底栏第 6 格）
+// MARK: - 设置与关于（顶部栏右上角齿轮打开）
 // Apple Form(.insetGrouped) 质感的专业设置页：外观与 11 套主题配色 / 字号与动效 /
 // 广播与预警偏好 / 离线数据与缓存 / 各板块独立重置 / 关于与数据边界。
 
@@ -62,7 +62,7 @@ struct SettingsView: View {
         ZStack {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 0) {
-                AppTopBar(showsStationSwitch: false)
+                AppTopBar(showsStationSwitch: false, modeOverride: .settings)
                 Rectangle()
                     .fill(Theme.border)
                     .frame(height: 1)
@@ -519,7 +519,7 @@ struct SettingsView: View {
             infoRow("版本", "1.0.7 (8)")
             infoRow("Bundle ID", "com.andy.stationscreenapp")
             infoRow("最低系统", "iOS 17.0")
-            infoRow("底栏", "6 格紧凑液态玻璃底栏：信息 / 大屏 / 时刻 / 位置 / 预警 / 设置")
+            infoRow("底栏", "系统原生底栏：信息 / 大屏 / 时刻 / 位置 / 预警；设置在顶部栏右上角齿轮")
             infoRow("主题", "11 套主题配色（跟随系统 / 彩色 / 新年红金 / 浅色 / 深色 / 随站（旧）/ 丰台金黄 / 冰城青蓝 / 铁路蓝 / 夜间暗红 / 京张绿）")
             infoRow("01 / 02 数据", "12306 车站大屏（微信小程序接口的非官方代理），不含正晚点、检票口缺失显示「—」")
             infoRow("03 运行时刻", "运行时拉取 \(APIClient.baseURLString)/site/rail_data.js（路路通离线线路包，非官方、非实时），缓存到 Caches/rail_data.js；虚拟时钟为本地推演")

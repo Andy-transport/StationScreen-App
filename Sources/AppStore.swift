@@ -13,6 +13,9 @@ final class AppStore: ObservableObject {
 
         var id: String { rawValue }
 
+        /// 原生底栏的 5 个标签（设置不在底栏，改走顶部栏右上角齿轮）。
+        static let tabModes: [Mode] = [.info, .board, .timetable, .position, .alerts]
+
         var eyebrow: String {
             switch self {
             case .info: return "01 / STATION LIVE"
@@ -52,7 +55,7 @@ final class AppStore: ObservableObject {
             }
         }
 
-        /// 底部标签栏标题（6 格紧凑底栏：信息 / 大屏 / 时刻 / 位置 / 预警 / 设置）。
+        /// 底部标签栏标题（原生底栏 5 格：信息 / 大屏 / 时刻 / 位置 / 预警）。
         var tabTitle: String {
             switch self {
             case .info: return "信息"

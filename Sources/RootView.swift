@@ -12,8 +12,6 @@ struct RootView: View {
     @AppStorage(SplashIntroView.storageKey) private var showSplashEnabled = true
     @State private var splashActive = false
     @State private var didStartSplash = false
-    /// 已打开过的板块：首次点选时才挂载（保持原有懒加载），之后常驻保留滚动与状态。
-    @State private var visited: Set<AppStore.Mode> = [.info]
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     /// 底栏选择与 `store.mode` 双向同步；切到「车站大屏」时重置翻页锚点。
@@ -30,19 +28,18 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            ZStack(alignment: .bottom) {
-                ZStack {
-                    ForEach(AppStore.Mode.allCases) { mode in
-                        if visited.contains(mode) || store.mode == mode {
-                            pageView(mode)
-                                .opacity(store.mode == mode ? 1 : 0)
-                                .allowsHitTesting(store.mode == mode)
-                                .accessibilityHidden(store.mode != mode)
+            // 系统原生底栏：5 个标签（信息 / 大屏 / 时刻 / 位置 / 预警），
+            // 设置不在底栏，改走各页顶部栏右上角齿轮。选中色沿用原底栏金色。
+            TabView(selection: tabSelection) {
+                ForEach(AppStore.Mode.tabModes) { mode in
+                    pageView(mode)
+                        .tabItem {
+                            Label(mode.tabTitle, systemImage: mode.tabIcon)
                         }
-                    }
+                        .tag(mode)
                 }
-                AppBottomBar(selection: tabSelection)
             }
+            .tint(Theme.goldSoft)
             .safeAreaInset(edge: .top, spacing: 0) {
                 if let banner = theme.palette.bannerText, theme.bannerEnabled {
                     NewYearBanner(text: banner)
@@ -65,7 +62,6 @@ struct RootView: View {
                 theme.setSystemDark(newValue == .dark)
             }
             .onChange(of: store.mode) { oldMode, newMode in
-                visited.insert(newMode)
                 if newMode == .alerts { alerts.activate() }
                 if oldMode == .alerts && newMode != .alerts && !alerts.monitorEnabled {
                     alerts.clearLocationOnLeave()
@@ -84,6 +80,14 @@ struct RootView: View {
             .sheet(isPresented: $store.showPicker) {
                 StationPickerView()
                     .environmentObject(store)
+            }
+            // 设置：顶部栏右上角齿轮打开，仍是原设置页面。
+            .sheet(isPresented: $store.showSettings) {
+                SettingsView()
+                    .environmentObject(store)
+                    .environmentObject(voice)
+                    .environmentObject(alerts)
+                    .environmentObject(theme)
             }
             // 片头播放期间主界面仍在后台加载数据（store.start() / 定时器照常运行），但暂不响应点击。
             .allowsHitTesting(!splashActive)
@@ -126,62 +130,6 @@ struct RootView: View {
     }
 }
 
-// MARK: - 6 格紧凑液态玻璃底栏（信息 / 大屏 / 时刻 / 位置 / 预警 / 设置）
-// 绝不让「设置」被原生 TabView 折叠进「更多」：使用克制的原生风格自定义底栏，
-// 支持自动深浅模式与液态玻璃材质（复用 LiquidGlass.swift 的 `.liquidGlass(in:)`，不触碰 GlassEffectContainer）。
-
-struct AppBottomBar: View {
-    @Binding var selection: AppStore.Mode
-
-    private let modes = AppStore.Mode.allCases
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(modes) { mode in
-                item(mode)
-            }
-        }
-        .padding(.horizontal, 5)
-        .padding(.vertical, 5)
-        .frame(maxWidth: 560)
-        .liquidGlass(in: RoundedRectangle(cornerRadius: 26, style: .continuous), tone: .neutral)
-        .padding(.horizontal, 8)
-        .padding(.bottom, 2)
-    }
-
-    private func item(_ mode: AppStore.Mode) -> some View {
-        let active = selection == mode
-        return Button {
-            selection = mode
-        } label: {
-            VStack(spacing: 3) {
-                Image(systemName: mode.tabIcon)
-                    .font(.appSystem(size: 16, weight: .semibold))
-                    .frame(height: 19)
-                Text(mode.tabTitle)
-                    .font(.appSystem(size: 10, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(active ? Theme.goldSoft : Theme.textMuted)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(active ? Theme.gold.opacity(0.16) : Color.clear)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(active ? Theme.gold.opacity(0.45) : Color.clear, lineWidth: 1)
-            )
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(mode.title) · \(mode.tabTitle)")
-        .accessibilityAddTraits(active ? [.isSelected, .isButton] : [.isButton])
-    }
-}
-
 /// 「新年红金」主题顶部的细窄新年祝福条。
 struct NewYearBanner: View {
     let text: String
@@ -219,7 +167,7 @@ struct NewYearBanner: View {
 }
 
 /// 底栏标签页共用的滚动骨架：顶部栏（标题 + 实时北京时间 + 设置 + 车站快捷切换）随内容一起滚动，
-/// 内容可滚到悬浮底栏下方，各页底部留有充足留白。
+/// 内容可滚到原生底栏下方，各页底部留有充足留白。
 /// 03 运行时刻 / 04 列车位置 / 05 列车预警使用各自独立的 北京丰台 / 哈尔滨站 切换（showsStationSwitch = false），
 /// 顶部栏不再显示 01 / 02 的全国车站切换条，也不启用下拉刷新。
 struct TabScaffold<Content: View>: View {
@@ -259,23 +207,27 @@ struct TabScaffold<Content: View>: View {
     }
 }
 
-/// 顶部栏：编号标题 + 实时北京时间 + 设置按钮（点击直达底栏「设置」） + 车站快捷切换。
+/// 顶部栏：编号标题 + 实时北京时间 + 右上角设置齿轮 + 车站快捷切换。
+/// `modeOverride` 供设置页（齿轮弹出）显示「设置与关于」标题，底栏选中态不受影响。
 struct AppTopBar: View {
     @EnvironmentObject private var store: AppStore
     var showsStationSwitch: Bool = true
+    var modeOverride: AppStore.Mode? = nil
+
+    private var mode: AppStore.Mode { modeOverride ?? store.mode }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(store.mode.eyebrow)
+                    Text(mode.eyebrow)
                         .font(.appSystem(size: 11, weight: .semibold, design: .monospaced))
                         .tracking(1.6)
                         .foregroundStyle(Theme.gold)
-                    Text(store.mode.title)
+                    Text(mode.title)
                         .font(.appSystem(size: 26, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
-                    Text(store.mode.subtitle)
+                    Text(mode.subtitle)
                         .font(.appSystem(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -293,9 +245,9 @@ struct AppTopBar: View {
                         .font(.appSystem(size: 9))
                         .foregroundStyle(Theme.textMuted)
                 }
-                if store.mode != .settings {
+                if mode != .settings {
                     Button {
-                        store.setMode(.settings)
+                        store.showSettings = true
                     } label: {
                         Image(systemName: "gearshape")
                             .font(.appSystem(size: 15, weight: .semibold))
