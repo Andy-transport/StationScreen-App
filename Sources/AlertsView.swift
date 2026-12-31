@@ -937,31 +937,31 @@ struct AlertSatelliteLegend: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            row {
+            row(symbol: {
                 Rectangle().fill(Theme.gold.opacity(0.75)).frame(width: 16, height: 2)
-            } title: "全国铁路线" desc: "缺站按站序估算补全；虚拟示意，非实测轨迹"
-            row {
+            }, title: "全国铁路线", desc: "缺站按站序估算补全；虚拟示意，非实测轨迹")
+            row(symbol: {
                 ZStack {
                     Circle().fill(Theme.blue.opacity(0.25)).frame(width: 14, height: 14)
                     Circle().fill(Theme.blue).frame(width: 8, height: 8)
                     Circle().fill(Color.white).frame(width: 3, height: 3)
                 }
-            } title: "你的设备软件定位" desc: "估算范围圆心"
-            row {
+            }, title: "你的设备软件定位", desc: "估算范围圆心")
+            row(symbol: {
                 Circle().fill(Theme.gold).frame(width: 9, height: 9)
                     .overlay(Circle().stroke(Color(hex: 0x050A0E), lineWidth: 1))
-            } title: "阈值内命中列车的估算位置" desc: nil
+            }, title: "阈值内命中列车的估算位置", desc: nil)
             if showOutside {
-                row {
+                row(symbol: {
                     Circle().stroke(Color(hex: 0xD9E4F2), lineWidth: 1.8).frame(width: 10, height: 10)
-                } title: "阈值外最近车次" desc: "仅无命中时显示，空心样式"
+                }, title: "阈值外最近车次", desc: "仅无命中时显示，空心样式")
             }
-            row {
+            row(symbol: {
                 Line().stroke(Theme.gold.opacity(0.85), style: StrokeStyle(lineWidth: 1.8, dash: [4, 3])).frame(width: 18, height: 4)
-            } title: "估算区间 / 虚拟连线" desc: nil
-            row {
+            }, title: "估算区间 / 虚拟连线", desc: nil)
+            row(symbol: {
                 Circle().stroke(Theme.gold.opacity(0.85), style: StrokeStyle(lineWidth: 1.4, dash: [3, 2])).frame(width: 12, height: 12)
-            } title: "haversine 阈值圆" desc: "估算范围"
+            }, title: "haversine 阈值圆", desc: "估算范围")
         }
     }
 
